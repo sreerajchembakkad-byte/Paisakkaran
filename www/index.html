@@ -1,49 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090D16" />
+  <meta name="theme-color" content="#F7F5F2" />
   <title>Paisakkaran — Personal Finance</title>
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & THEME SYSTEM (Modern Fintech Emerald Dark & Light Mode)
+       1. DESIGN TOKENS & THEME SYSTEM (Warm Minimalist Light & Obsidian Dark)
        ========================================================================== */
     :root {
-      --bg: #090D16;
-      --surface: #111827;
-      --surface-2: #1F2937;
-      --border: #2D3748;
-      --text: #F9FAFB;
-      --muted: #9CA3AF;
-      --lime: #10B981;
-      --lime-text: #022C22;
-      --lime-dim: rgba(16, 185, 129, 0.16);
-      --rose: #F43F5E;
-      --rose-dim: rgba(244, 63, 94, 0.16);
-      --green: #34D399;
-      --amber: #FBBF24;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-      --font-mono: 'Courier New', Courier, monospace;
+      --bg: #F7F5F2;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE6;
+      --dark-card: #18181B;
+      --dark-card-text: #FFFFFF;
+      --border: #E6E2DA;
+      --text: #18181B;
+      --muted: #71717A;
+      --accent: #FF6B1A;
+      --accent-text: #FFFFFF;
+      --accent-dim: rgba(255, 107, 26, 0.14);
+      --rose: #E11D48;
+      --rose-dim: rgba(225, 29, 72, 0.12);
+      --green: #16A34A;
+      --amber: #D97706;
+      --shadow: 0 8px 24px rgba(24, 24, 27, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    html.light {
-      --bg: #F3F4F6;
-      --surface: #FFFFFF;
-      --surface-2: #E5E7EB;
-      --border: #D1D5DB;
-      --text: #111827;
-      --muted: #6B7280;
-      --lime: #059669;
-      --lime-text: #FFFFFF;
-      --lime-dim: rgba(5, 150, 105, 0.14);
-      --rose: #E11D48;
-      --rose-dim: rgba(225, 29, 72, 0.14);
-      --green: #059669;
-      --amber: #D97706;
-      --shadow: 0 10px 28px rgba(17, 24, 39, 0.12);
+    html.dark {
+      --bg: #0D0D0F;
+      --surface: #17171B;
+      --surface-2: #222228;
+      --dark-card: #1E1E24;
+      --dark-card-text: #FAFAFA;
+      --border: #2B2B33;
+      --text: #FAFAFA;
+      --muted: #9CA3AF;
+      --accent: #FF7A2F;
+      --accent-text: #FFFFFF;
+      --accent-dim: rgba(255, 122, 47, 0.16);
+      --rose: #FB7185;
+      --rose-dim: rgba(251, 113, 133, 0.15);
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -58,131 +62,126 @@
       min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       overflow-x: hidden;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     .app-shell {
       max-width: 480px;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px calc(136px + var(--safe-bottom));
+      padding: calc(16px + var(--safe-top)) 18px calc(110px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     /* ==========================================================================
-       2. TOP HEADER & THEME SWITCHER
+       2. TOP EDITORIAL HEADER & AVATAR
        ========================================================================== */
     .topbar {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .user-chip {
+    .greeting-block {
       display: flex;
-      align-items: center;
-      gap: 11px;
+      flex-direction: column;
+      gap: 3px;
       min-width: 0;
     }
 
-    .avatar-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--lime);
-      color: var(--lime-text);
+    .greeting-title {
+      font-size: 1.55rem;
       font-weight: 700;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
 
-    .greeting-text {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .greeting-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    .header-btns {
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .icon-circle-btn {
       width: 38px;
       height: 38px;
-      border-radius: 12px;
+      border-radius: 50%;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 1.05rem;
+      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.2s ease;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease;
     }
 
     .icon-circle-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.92);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 107, 26, 0.3);
     }
 
     /* ==========================================================================
-       3. STICKY HERO CALENDAR HEADER & COLLAPSIBLE NETWORTH BOX
+       3. HERO BENTO DASHBOARD (Dark Contrast Card + Orange Action Banner)
        ========================================================================== */
-    .lime-card {
+    .hero-stack {
       position: sticky;
       top: calc(8px + var(--safe-top));
       z-index: 42;
-      background: var(--lime);
-      color: var(--lime-text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dark-bento-card {
+      background: var(--dark-card);
+      color: var(--dark-card-text);
       border-radius: 22px;
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
-      transition: padding 0.22s ease, border-radius 0.22s ease, box-shadow 0.22s ease;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(24, 24, 27, 0.18);
+      transition: padding 0.22s ease, border-radius 0.22s ease;
     }
 
-    .lime-card.is-collapsed {
-      padding: 10px 16px;
-      border-radius: 16px 16px 0 0;
+    .dark-bento-card.is-collapsed {
+      padding: 11px 16px;
+      border-radius: 18px;
       gap: 0;
-      box-shadow: none;
     }
 
-    .lime-collapsible {
-      max-height: 160px;
-      opacity: 1;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin 0.2s ease;
-    }
-
-    .lime-card.is-collapsed .lime-collapsible {
-      max-height: 0;
-      opacity: 0;
-      margin: 0;
-      pointer-events: none;
-    }
-
-    .lime-top-row {
+    .bento-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -193,18 +192,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      font-size: 0.94rem;
+      font-weight: 600;
+      font-size: 0.92rem;
     }
 
     .month-arrow {
-      background: rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.12);
       border: none;
-      color: var(--lime-text);
+      color: #FFFFFF;
       width: 26px;
       height: 26px;
-      border-radius: 8px;
-      font-family: var(--font-mono);
+      border-radius: 50%;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -213,116 +211,143 @@
     }
 
     .month-arrow:active {
-      background: rgba(0, 0, 0, 0.24);
+      background: rgba(255, 255, 255, 0.24);
     }
 
     .hero-expense-val {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
+      color: var(--accent);
       letter-spacing: -0.02em;
       transition: font-size 0.2s ease;
     }
 
-    .lime-card.is-collapsed .hero-expense-val {
+    .dark-bento-card.is-collapsed .hero-expense-val {
       font-size: 1.15rem;
     }
 
-    .lime-sub-line {
-      font-size: 0.74rem;
-      font-weight: 700;
-      opacity: 0.9;
-      line-height: 1.45;
-    }
-
-    .lime-net-box {
-      margin-top: 2px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.25);
-      font-size: 0.74rem;
-      font-weight: 700;
+    .bento-collapsible {
+      max-height: 150px;
+      opacity: 1;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 10px;
+      transition: max-height 0.24s ease, opacity 0.18s ease;
     }
 
-    html.light .lime-net-box {
-      border-top-color: rgba(255, 255, 255, 0.35);
+    .dark-bento-card.is-collapsed .bento-collapsible {
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
     }
 
-    .lime-net-split {
-      font-size: 0.7rem;
-      opacity: 0.88;
+    .bento-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bento-metric-label {
+      font-size: 0.68rem;
+      color: #A1A1AA;
+      margin-bottom: 2px;
+    }
+
+    .bento-metric-num {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .bento-metric-num.highlight {
+      color: var(--accent);
+    }
+
+    .orange-cta-banner {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 107, 26, 0.28);
+      transition: transform 0.14s ease;
+    }
+
+    .orange-cta-banner:active {
+      transform: scale(0.985);
+    }
+
+    .orange-cta-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .orange-cta-sub {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      margin-top: 1px;
+    }
+
+    .orange-cta-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
     }
 
     /* ==========================================================================
-       4. STICKY PERIOD FILTER BOX (Daily / Weekly / Monthly / Yearly) & CHIPS
+       4. PILL FILTER TABS & SUB-CHIPS
        ========================================================================== */
     .period-filter-box {
-      position: sticky;
-      top: calc(54px + var(--safe-top));
-      z-index: 41;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
-      margin-top: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: border-radius 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .period-filter-box.is-stuck {
-      border-radius: 0 0 16px 16px;
-      border-top: none;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
     }
 
     .period-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .period-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .period-tab {
-      padding: 7px 4px;
-      border-radius: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
     }
 
-    .period-tab[data-period="daily"].active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: #38BDF8;
-      color: #38BDF8;
+    .period-tab.active {
+      background: var(--dark-card);
+      border-color: var(--dark-card);
+      color: #FFFFFF;
     }
 
-    .period-tab[data-period="weekly"].active {
-      background: rgba(168, 85, 247, 0.16);
-      border-color: #C084FC;
-      color: #C084FC;
-    }
-
-    .period-tab[data-period="monthly"].active {
-      background: var(--lime-dim);
-      border-color: var(--lime);
-      color: var(--lime);
-    }
-
-    .period-tab[data-period="yearly"].active {
-      background: rgba(251, 191, 36, 0.16);
-      border-color: #FBBF24;
-      color: #FBBF24;
-    }
-
-    html.light .period-tab[data-period="yearly"].active {
-      color: #B45309;
+    html.dark .period-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
     }
 
     .sub-strip {
@@ -339,40 +364,22 @@
 
     .sub-chip {
       flex-shrink: 0;
-      padding: 6px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.71rem;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
     }
 
-    .sub-strip[data-mode="daily"] .sub-chip.active {
-      background: #0284C7;
-      border-color: #38BDF8;
-      color: #FFFFFF;
-    }
-
-    .sub-strip[data-mode="weekly"] .sub-chip.active {
-      background: #7E22CE;
-      border-color: #C084FC;
-      color: #FFFFFF;
-    }
-
-    .sub-strip[data-mode="monthly"] .sub-chip.active {
-      background: var(--lime);
-      border-color: var(--lime);
-      color: var(--lime-text);
-    }
-
-    .sub-strip[data-mode="yearly"] .sub-chip.active {
-      background: #D97706;
-      border-color: #FBBF24;
+    .sub-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #FFFFFF;
     }
 
@@ -384,11 +391,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin: 12px 0 8px;
+      margin: 4px 0;
     }
 
     .swipe-hint {
-      font-size: 0.67rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
@@ -396,10 +403,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 11px;
-      border-radius: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -415,6 +423,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.76rem;
+      font-weight: 600;
       color: var(--muted);
       padding: 0 4px;
     }
@@ -422,10 +431,11 @@
     .swipe-row {
       position: relative;
       width: 100%;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       touch-action: pan-y;
       user-select: none;
+      box-shadow: var(--shadow);
     }
 
     .swipe-actions-bg {
@@ -435,38 +445,31 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 12px;
-      border-radius: 16px;
+      border-radius: 18px;
       background: var(--surface-2);
     }
 
     .swipe-action-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .swipe-action-btn:active {
-      transform: scale(0.9);
     }
 
     .btn-swipe-edit {
-      background: var(--lime);
-      color: var(--lime-text);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+      background: var(--accent);
+      color: #FFFFFF;
     }
 
     .btn-swipe-delete {
       background: var(--rose);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
     }
 
     .tx-card {
@@ -474,12 +477,12 @@
       z-index: 2;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 13px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       transform: translateX(0px);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
       cursor: grab;
@@ -493,24 +496,25 @@
     .tx-left {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       min-width: 0;
     }
 
     .cat-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: var(--surface-2);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       flex-shrink: 0;
     }
 
     .tx-title {
-      font-size: 0.87rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
@@ -519,35 +523,36 @@
     }
 
     .tx-sub {
-      font-size: 0.69rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .tx-amt {
-      font-size: 0.9rem;
+      font-size: 0.96rem;
       font-weight: 700;
       flex-shrink: 0;
     }
 
-    .amt-expense { color: var(--rose); }
+    .amt-expense { color: var(--text); }
     .amt-income { color: var(--green); }
-    .amt-transfer { color: var(--amber); }
+    .amt-transfer { color: var(--accent); }
 
     /* ==========================================================================
-       6. SECONDARY CARDS (Reports, Notes, Money / Credit Cards)
+       6. SECONDARY PANELS (Reports, Notes, Money / Credit Cards)
        ========================================================================== */
     .panel-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
+      border-radius: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: var(--shadow);
     }
 
     .section-head {
@@ -558,41 +563,41 @@
     }
 
     .section-title {
-      font-size: 0.9rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .btn {
       width: 100%;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 13px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-lime {
-      background: var(--lime);
-      color: var(--lime-text);
-      border-color: var(--lime);
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
     }
 
     .btn-danger {
       background: var(--rose-dim);
       color: var(--rose);
-      border-color: rgba(244, 63, 94, 0.4);
+      border-color: rgba(225, 29, 72, 0.35);
     }
 
     .btn-sm {
       width: auto;
-      padding: 6px 11px;
-      font-size: 0.72rem;
-      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 0.75rem;
+      border-radius: 999px;
     }
 
     .progress-track {
@@ -605,53 +610,26 @@
 
     .progress-fill {
       height: 100%;
-      background: var(--lime);
+      background: var(--accent);
       transition: width 0.25s ease;
     }
 
     .cc-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      font-size: 0.7rem;
+      gap: 8px;
+      font-size: 0.74rem;
     }
 
     .cc-grid div {
-      background: var(--surface-2);
-      padding: 8px;
-      border-radius: 9px;
+      background: var(--bg);
+      padding: 9px;
+      border-radius: 12px;
     }
 
     /* ==========================================================================
-       7. BOTTOM NAVIGATION & ELEVATED '+' BUTTON
+       7. BOTTOM NAVIGATION BAR WITH INTEGRATED CENTER '+' CIRCLE
        ========================================================================== */
-    .floating-center-plus {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(74px + var(--safe-bottom));
-      width: 56px;
-      height: 56px;
-      border-radius: 20px;
-      background: var(--lime);
-      color: var(--lime-text);
-      border: 3px solid var(--bg);
-      font-size: 1.8rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), 0 4px 12px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-      z-index: 60;
-      transition: transform 0.14s ease, box-shadow 0.2s ease;
-    }
-
-    .floating-center-plus:active {
-      transform: translateX(-50%) scale(0.92);
-    }
-
     .bottom-nav-wrap {
       position: fixed;
       bottom: 0;
@@ -661,20 +639,21 @@
       max-width: 480px;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 8px 6px calc(10px + var(--safe-bottom));
+      padding: 8px 10px calc(12px + var(--safe-bottom));
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
       z-index: 50;
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
     }
 
     .nav-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.67rem;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -684,19 +663,40 @@
     }
 
     .nav-icon-wrap {
-      padding: 4px 11px;
-      border-radius: 11px;
-      font-size: 1.02rem;
-      transition: background-color 0.2s ease;
+      font-size: 1.15rem;
+      line-height: 1.2;
+      transition: transform 0.15s ease;
     }
 
     .nav-btn.active {
-      color: var(--lime);
+      color: var(--accent);
       font-weight: 700;
     }
 
-    .nav-btn.active .nav-icon-wrap {
-      background: var(--lime-dim);
+    .nav-center-plus {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: var(--dark-card);
+      color: #FFFFFF;
+      border: none;
+      font-size: 1.55rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(24, 24, 27, 0.25);
+      transition: transform 0.14s ease;
+    }
+
+    html.dark .nav-center-plus {
+      background: var(--accent);
+    }
+
+    .nav-center-plus:active {
+      transform: scale(0.92);
     }
 
     /* ==========================================================================
@@ -705,7 +705,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
@@ -740,8 +740,8 @@
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
+      border-radius: 24px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -754,7 +754,7 @@
       max-width: 360px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -764,13 +764,13 @@
     }
 
     .dialog-title {
-      font-size: 0.96rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .dialog-msg {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       line-height: 1.5;
     }
@@ -789,17 +789,16 @@
       transform: translateX(-50%) translateY(-16px);
       width: calc(100% - 32px);
       max-width: 420px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--lime);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      background: var(--dark-card);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
       z-index: 200;
       opacity: 0;
       visibility: hidden;
@@ -814,7 +813,7 @@
     }
 
     .toast-banner.error {
-      border-color: var(--rose);
+      background: var(--rose);
     }
 
     .form-group {
@@ -824,19 +823,20 @@
     }
 
     .form-group label {
-      font-size: 0.73rem;
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 11px;
+      padding: 12px 14px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
     }
 
     textarea {
@@ -853,19 +853,20 @@
 
     .seg-btn {
       padding: 8px 4px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.71rem;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .seg-btn.active {
-      background: var(--lime-dim);
-      color: var(--lime);
-      border-color: var(--lime);
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
       font-weight: 700;
     }
 
@@ -877,36 +878,34 @@
 
     .bank-chip {
       padding: 8px 4px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
       text-align: center;
       cursor: pointer;
     }
 
     .bank-chip.active {
-      border-color: var(--lime);
-      background: var(--lime-dim);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
       font-weight: 700;
     }
 
     .note-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .note-card:active {
-      transform: scale(0.985);
+      box-shadow: var(--shadow);
     }
 
     .note-card-head {
@@ -917,19 +916,19 @@
     }
 
     .note-title {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .note-date {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: var(--muted);
       flex-shrink: 0;
     }
 
     .note-body {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       line-height: 1.5;
       white-space: pre-wrap;
@@ -946,43 +945,62 @@
   </div>
 
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Top Editorial Header -->
     <header class="topbar">
-      <div class="user-chip">
-        <div class="avatar-circle" id="userInitials">PK</div>
-        <div class="greeting-text" id="userGreeting">Paisakkaran</div>
+      <div class="greeting-block">
+        <div class="greeting-title" id="userGreeting">Good morning,<br/>Paisakkaran</div>
+        <div class="greeting-sub" id="heroNetSplit">Cash ₹0 · Bank ₹0</div>
       </div>
-      <div class="header-btns">
-        <button class="icon-circle-btn" data-action="toggle-theme" id="themeToggleBtn" title="Switch Dark / Light Theme">☀️</button>
-        <button class="icon-circle-btn" data-action="open-profile" title="Settings & Cloud Sync">⚙</button>
+      <div class="header-actions">
+        <button class="icon-circle-btn" data-action="toggle-theme" id="themeToggleBtn" title="Switch Light / Dark Theme">🌙</button>
+        <div class="avatar-circle" data-action="open-profile" id="userInitials" title="Profile & Sync">PK</div>
       </div>
     </header>
 
     <!-- TAB 1: HOME -->
     <main id="tab-home">
-      <section class="lime-card" id="limeHeroCard">
-        <div class="lime-top-row">
-          <div class="month-nav">
-            <button class="month-arrow" data-action="prev-month">&lt;</button>
-            <span id="activeMonthLabel">December 2026</span>
-            <button class="month-arrow" data-action="next-month">&gt;</button>
+      <div class="hero-stack">
+        <!-- Dark High-Contrast Bento Card -->
+        <section class="dark-bento-card" id="limeHeroCard">
+          <div class="bento-top-row">
+            <div class="month-nav">
+              <button class="month-arrow" data-action="prev-month">&lt;</button>
+              <span id="activeMonthLabel">December 2026</span>
+              <button class="month-arrow" data-action="next-month">&gt;</button>
+            </div>
+            <div class="hero-expense-val" id="heroMonthExpense">₹0</div>
           </div>
-          <div class="hero-expense-val" id="heroMonthExpense">₹0</div>
-        </div>
-        <div class="lime-collapsible">
-          <div class="lime-sub-line" id="heroMonthStats">
-            0 transactions<br/>
-            Money in ₹0 · Kept ₹0
-          </div>
-          <div class="lime-net-box">
-            <div id="heroNetTotal">Total Net Balance: ₹0</div>
-            <div class="lime-net-split" id="heroNetSplit">Cash in hand ₹0 · Bank accounts ₹0</div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Period Filter Bar (Daily / Weekly / Monthly / Yearly) -->
-      <section class="period-filter-box">
+          <div class="bento-collapsible">
+            <div class="bento-metrics-grid">
+              <div>
+                <div class="bento-metric-label">Net Balance</div>
+                <div class="bento-metric-num highlight" id="heroNetTotal">₹0</div>
+              </div>
+              <div>
+                <div class="bento-metric-label">Money In</div>
+                <div class="bento-metric-num" id="heroMonthIn">₹0</div>
+              </div>
+              <div>
+                <div class="bento-metric-label">Kept</div>
+                <div class="bento-metric-num" id="heroMonthKept">₹0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Orange Quick-Action Banner -->
+        <div class="orange-cta-banner" data-action="open-entry-modal">
+          <div>
+            <div class="orange-cta-title">Record a transaction</div>
+            <div class="orange-cta-sub" id="heroTxCountSub">0 entries this period</div>
+          </div>
+          <div class="orange-cta-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Pill Period Filter Bar -->
+      <section class="period-filter-box" style="margin-top: 14px;">
         <div class="period-tabs">
           <button class="period-tab" data-period="daily">Daily</button>
           <button class="period-tab" data-period="weekly">Weekly</button>
@@ -994,7 +1012,7 @@
 
       <div class="controls-row">
         <span class="swipe-hint">⇄ Swipe right to edit · left to delete</span>
-        <button class="sort-pill" data-action="toggle-sort" id="sortBtn">⇅ Sort: Date</button>
+        <button class="sort-pill" data-action="toggle-sort" id="sortBtn">⇅ Date</button>
       </div>
 
       <div id="groupedTxList"></div>
@@ -1003,11 +1021,11 @@
     <!-- TAB 2: REPORTS -->
     <main id="tab-reports" class="hidden">
       <div class="panel-card">
-        <div class="section-title">Monthly Summary</div>
+        <div class="section-title">Period Summary</div>
         <div class="cc-grid">
           <div><span style="color:var(--muted)">Income</span><br/><strong class="amt-income" id="repIncome">₹0</strong></div>
-          <div><span style="color:var(--muted)">Expense</span><br/><strong class="amt-expense" id="repExpense">₹0</strong></div>
-          <div><span style="color:var(--muted)">Saved</span><br/><strong id="repSaved">₹0</strong></div>
+          <div><span style="color:var(--muted)">Expense</span><br/><strong id="repExpense">₹0</strong></div>
+          <div><span style="color:var(--muted)">Saved</span><br/><strong style="color:var(--accent)" id="repSaved">₹0</strong></div>
         </div>
       </div>
       <div class="panel-card" style="margin-top: 12px;">
@@ -1020,35 +1038,44 @@
     <main id="tab-notes" class="hidden">
       <div class="section-head">
         <span class="section-title">Quick Notes</span>
-        <button class="btn btn-lime btn-sm" data-action="open-note-modal">+ Add Note</button>
+        <button class="btn btn-accent btn-sm" data-action="open-note-modal">+ Add Note</button>
       </div>
       <div id="notesList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </main>
 
     <!-- TAB 4: MONEY -->
     <main id="tab-money" class="hidden">
-      <div class="panel-card" style="margin-bottom: 14px; border-color: var(--lime);">
-        <div class="section-title" style="color: var(--lime);">Net Balance Summary</div>
-        <div class="cc-grid">
-          <div><span style="color:var(--muted)">Net Balance</span><br/><strong class="amt-income" id="moneyNetTotal">₹0</strong></div>
-          <div><span style="color:var(--muted)">Cash in Hand</span><br/><strong id="moneyCashTotal">₹0</strong></div>
-          <div><span style="color:var(--muted)">Bank Total</span><br/><strong id="moneyBankTotal">₹0</strong></div>
+      <div class="dark-bento-card" style="margin-bottom: 14px;">
+        <div class="section-title" style="color: #FFFFFF;">Net Balance Overview</div>
+        <div class="bento-metrics-grid">
+          <div>
+            <div class="bento-metric-label">Net Balance</div>
+            <div class="bento-metric-num highlight" id="moneyNetTotal">₹0</div>
+          </div>
+          <div>
+            <div class="bento-metric-label">Cash in Hand</div>
+            <div class="bento-metric-num" id="moneyCashTotal">₹0</div>
+          </div>
+          <div>
+            <div class="bento-metric-label">Bank Total</div>
+            <div class="bento-metric-num" id="moneyBankTotal">₹0</div>
+          </div>
         </div>
       </div>
 
       <div class="section-head">
         <span class="section-title">Cash &amp; Bank Accounts</span>
-        <button class="btn btn-lime btn-sm" data-action="open-account-modal">+ Add</button>
+        <button class="btn btn-accent btn-sm" data-action="open-account-modal">+ Add</button>
       </div>
       <div id="liquidAccountsList" style="display:flex; flex-direction:column; gap:8px;"></div>
 
-      <button class="btn" style="margin-top: 12px; border-color: var(--lime);" data-action="open-transfer-modal">
+      <button class="btn" style="margin-top: 12px; border-color: var(--accent); color: var(--accent);" data-action="open-transfer-modal">
         ⇄ Self Transfer (Bank ↔ Bank / Cash ↔ Bank)
       </button>
 
       <div class="section-head" style="margin-top: 20px;">
         <span class="section-title">Credit Cards (Separate)</span>
-        <span style="font-size:0.72rem; color:var(--muted);" id="totalCardDueLabel">Due: ₹0</span>
+        <span style="font-size:0.74rem; color:var(--muted);" id="totalCardDueLabel">Due: ₹0</span>
       </div>
       <div id="creditCardsList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </main>
@@ -1057,7 +1084,7 @@
     <main id="tab-account-detail" class="hidden">
       <div class="section-head">
         <button class="sort-pill" data-action="back-to-money">← Back to Money</button>
-        <button class="btn btn-lime btn-sm" id="accDetailAddBtn" data-action="add-for-account">+ Add Entry</button>
+        <button class="btn btn-accent btn-sm" id="accDetailAddBtn" data-action="add-for-account">+ Add Entry</button>
       </div>
 
       <div class="panel-card" id="accDetailHeaderCard" style="margin-bottom: 14px;"></div>
@@ -1071,29 +1098,24 @@
     </main>
   </div>
 
-  <!-- Elevated Center '+' Button & Bottom Navigation -->
-  <button class="floating-center-plus" data-action="open-entry-modal" title="Add New Entry" aria-label="Add New Entry">+</button>
-
+  <!-- Bottom Navigation Bar with Integrated Center '+' Circle -->
   <nav class="bottom-nav-wrap">
-    <button class="nav-btn" data-tab="reports">
-      <span class="nav-icon-wrap">ılı</span>
-      <span>Reports</span>
-    </button>
-    <button class="nav-btn" data-tab="notes">
-      <span class="nav-icon-wrap">✎</span>
-      <span>Notes</span>
-    </button>
     <button class="nav-btn active" data-tab="home">
       <span class="nav-icon-wrap">⌂</span>
       <span>Home</span>
     </button>
+    <button class="nav-btn" data-tab="reports">
+      <span class="nav-icon-wrap">ılı</span>
+      <span>Reports</span>
+    </button>
+    <button class="nav-center-plus" data-action="open-entry-modal" title="Add New Entry" aria-label="Add New Entry">+</button>
     <button class="nav-btn" data-tab="money">
       <span class="nav-icon-wrap">▤</span>
       <span>Money</span>
     </button>
-    <button class="nav-btn" data-action="open-profile">
-      <span class="nav-icon-wrap">☁</span>
-      <span>Sync</span>
+    <button class="nav-btn" data-tab="notes">
+      <span class="nav-icon-wrap">✎</span>
+      <span>Notes</span>
     </button>
   </nav>
 
@@ -1109,7 +1131,7 @@
     </div>
   </div>
 
-  <!-- Settings & Google Sheets Sync Modal -->
+  <!-- Settings & Cloud Sync Modal -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-sheet">
       <div class="section-head">
@@ -1124,7 +1146,7 @@
         <label>Google Sheets Web App URL (Auto-Sync)</label>
         <input type="url" id="profSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <button class="btn btn-lime" data-action="save-profile">Save Settings</button>
+      <button class="btn btn-accent" data-action="save-profile">Save Settings</button>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <button class="btn btn-sm" data-action="cloud-push">☁ Push to Sheet</button>
         <button class="btn btn-sm" data-action="cloud-pull">☁ Pull from Sheet</button>
@@ -1174,7 +1196,7 @@
         <label>Current Borrowed / Used (₹)</label>
         <input type="number" id="ccBorrowed" value="0" step="0.01" />
       </div>
-      <button class="btn btn-lime" data-action="save-account">Save Account</button>
+      <button class="btn btn-accent" data-action="save-account">Save Account</button>
     </div>
   </div>
 
@@ -1225,7 +1247,7 @@
         <label>Title / Note</label>
         <input type="text" id="entryNote" placeholder="e.g., Lunch, Book, Family Transfer..." />
       </div>
-      <button class="btn btn-lime" data-action="save-entry">Save Entry</button>
+      <button class="btn btn-accent" data-action="save-entry">Save Entry</button>
       <button class="btn btn-danger hidden" id="deleteEntryBtn" data-action="delete-editing-entry">Delete Entry</button>
     </div>
   </div>
@@ -1245,7 +1267,7 @@
         <label>Notes</label>
         <textarea id="noteBodyInput" placeholder="Write your note here..."></textarea>
       </div>
-      <button class="btn btn-lime" data-action="save-note">Save Note</button>
+      <button class="btn btn-accent" data-action="save-note">Save Note</button>
       <button class="btn btn-danger hidden" id="deleteNoteBtn" data-action="delete-editing-note">Delete Note</button>
     </div>
   </div>
@@ -1264,7 +1286,7 @@
 
     let state = {
       profile: { name: '', place: '', syncUrl: '' },
-      theme: 'dark',
+      theme: 'light',
       accounts: [],
       transactions: [],
       notes: []
@@ -1272,7 +1294,7 @@
 
     let viewYear = new Date().getFullYear();
     let viewMonth = new Date().getMonth();
-    let periodMode = 'monthly'; // 'daily' | 'weekly' | 'monthly' | 'yearly'
+    let periodMode = 'monthly';
     let selectedIsoDate = '';
     let selectedWeek = 1;
     let sortMode = 'date';
@@ -1288,7 +1310,7 @@
       const icon = document.getElementById('toastIcon');
       const text = document.getElementById('toastText');
       icon.textContent = isError ? '✕' : '✓';
-      icon.style.color = isError ? 'var(--rose)' : 'var(--lime)';
+      icon.style.color = isError ? '#FFFFFF' : 'var(--accent)';
       text.textContent = message;
       banner.classList.toggle('error', isError);
       banner.classList.add('show');
@@ -1304,7 +1326,7 @@
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
         okBtn.textContent = okLabel;
-        okBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-lime';
+        okBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-accent';
         modal.classList.add('open');
 
         const cleanup = (result) => {
@@ -1354,12 +1376,12 @@
     }
 
     function applyTheme() {
-      const isLight = state.theme === 'light';
-      document.documentElement.classList.toggle('light', isLight);
-      document.documentElement.classList.toggle('dark', !isLight);
-      document.getElementById('themeToggleBtn').textContent = isLight ? '🌙' : '☀️';
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      document.getElementById('themeToggleBtn').textContent = isDark ? '☀️' : '🌙';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#F3F4F6' : '#090D16');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0D0D0F' : '#F7F5F2');
     }
 
     function seedSampleDataIfEmpty() {
@@ -1375,12 +1397,13 @@
       ];
       state.transactions = [
         { id: 'tx_1', type: 'income', amount: 25000, fromId: 'acc_bank_1', category: 'Salary', title: 'Monthly Income', subtitle: 'Primary Bank', isoDate: yestIso, date: shortYest },
-        { id: 'tx_2', type: 'expense', amount: 120, fromId: 'acc_cash_1', category: 'Food', title: 'Lunch', subtitle: 'Cash in Hand', isoDate: todayIso, date: 'Today' }
+        { id: 'tx_2', type: 'expense', amount: 120, fromId: 'acc_cash_1', category: 'Food', title: 'Lunch', subtitle: 'Cash in Hand', isoDate: todayIso, date: 'Today' },
+        { id: 'tx_3', type: 'expense', amount: 450, fromId: 'acc_bank_1', category: 'Bills', title: 'Mobile Recharge', subtitle: 'Primary Bank', isoDate: todayIso, date: 'Today' }
       ];
       state.notes = [
-        { id: 'note_1', title: 'Welcome to Paisakkaran', body: 'Tap + below to record expenses, income, or transfers. Swipe any entry left to delete or right to edit.', updatedAt: 'Today' }
+        { id: 'note_1', title: 'Welcome to Paisakkaran', body: 'Tap + below or the orange banner to add expenses, income, or transfers. Tap your avatar at the top right for Settings & Cloud Sync.', updatedAt: 'Today' }
       ];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function loadState() {
@@ -1389,7 +1412,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.profile = Object.assign({ name: '', place: '', syncUrl: '' }, parsed.profile || {});
-          state.theme = parsed.theme || 'dark';
+          state.theme = parsed.theme || 'light';
           state.accounts = parsed.accounts || [];
           state.transactions = parsed.transactions || [];
           state.notes = parsed.notes || [];
@@ -1452,7 +1475,7 @@
           state.transactions = data.transactions || [];
           state.notes = data.notes || [];
           if (data.profile && data.profile.name) state.profile.name = data.profile.name;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderAll();
           showToast('Restored from Google Sheets!');
         }
@@ -1533,6 +1556,13 @@
       return Math.min(4, Math.ceil(dateObj.getDate() / 7));
     }
 
+    function getTimeGreeting() {
+      const hr = new Date().getHours();
+      if (hr < 12) return 'Good morning,';
+      if (hr < 17) return 'Good afternoon,';
+      return 'Good evening,';
+    }
+
     function renderSubStrip() {
       const strip = document.getElementById('periodSubStrip');
       strip.dataset.mode = periodMode;
@@ -1593,15 +1623,11 @@
 
     function renderAll() {
       const customName = (state.profile.name || '').trim();
-      if (customName) {
-        const parts = customName.split(/\s+/);
-        const initials = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : customName.slice(0, 2).toUpperCase();
-        document.getElementById('userInitials').textContent = initials;
-        document.getElementById('userGreeting').textContent = `Hey, ${customName}`;
-      } else {
-        document.getElementById('userInitials').textContent = 'PK';
-        document.getElementById('userGreeting').textContent = 'Paisakkaran';
-      }
+      const displayName = customName || 'Paisakkaran';
+      const parts = displayName.split(/\s+/);
+      const initials = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : displayName.slice(0, 2).toUpperCase();
+      document.getElementById('userInitials').textContent = initials;
+      document.getElementById('userGreeting').innerHTML = `${getTimeGreeting()}<br/>${displayName}`;
 
       if (!selectedIsoDate.startsWith(`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`)) {
         selectedIsoDate = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-01`;
@@ -1647,9 +1673,11 @@
       const netTotal = cashTotal + bankTotal;
 
       document.getElementById('heroMonthExpense').textContent = fmt(periodExpense);
-      document.getElementById('heroMonthStats').innerHTML = `${filteredTxs.length} transaction${filteredTxs.length === 1 ? '' : 's'}<br/>Money in ${fmt(periodIncome)} · Kept ${fmt(kept)}`;
-      document.getElementById('heroNetTotal').textContent = `Total Net Balance: ${fmt(netTotal)}`;
-      document.getElementById('heroNetSplit').textContent = `Cash in hand ${fmt(cashTotal)} · Bank accounts ${fmt(bankTotal)}`;
+      document.getElementById('heroNetTotal').textContent = fmt(netTotal);
+      document.getElementById('heroMonthIn').textContent = fmt(periodIncome);
+      document.getElementById('heroMonthKept').textContent = fmt(kept);
+      document.getElementById('heroTxCountSub').textContent = `${filteredTxs.length} transaction${filteredTxs.length === 1 ? '' : 's'} in ${periodLabel}`;
+      document.getElementById('heroNetSplit').textContent = `Cash ${fmt(cashTotal)} · Bank ${fmt(bankTotal)}`;
 
       const mNet = document.getElementById('moneyNetTotal');
       const mCash = document.getElementById('moneyCashTotal');
@@ -1661,7 +1689,7 @@
       // Grouped Transactions List
       const listEl = document.getElementById('groupedTxList');
       if (!filteredTxs.length) {
-        listEl.innerHTML = `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No entries in ${periodLabel}. Tap + below to add one.</div>`;
+        listEl.innerHTML = `<div class="panel-card" style="color:var(--muted); font-size:0.82rem;">No entries in ${periodLabel}. Tap + below to add one.</div>`;
       } else {
         const sorted = filteredTxs.slice().sort((a, b) => {
           if (sortMode === 'amount') return Number(b.amount) - Number(a.amount);
@@ -1734,14 +1762,14 @@
         const pct = periodExpense > 0 ? Math.round((amt / periodExpense) * 100) : 0;
         return `
           <div>
-            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px;">
               <span>${getCatIcon(cat)} ${cat} (${pct}%)</span>
               <strong>${fmt(amt)}</strong>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
         `;
-      }).join('') : `<div style="color:var(--muted); font-size:0.78rem;">No expenses in ${periodLabel}.</div>`;
+      }).join('') : `<div style="color:var(--muted); font-size:0.8rem;">No expenses in ${periodLabel}.</div>`;
 
       // Notes Tab
       const notesListEl = document.getElementById('notesList');
@@ -1753,14 +1781,14 @@
           </div>
           ${n.body ? `<div class="note-body">${n.body}</div>` : ''}
         </div>
-      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No notes yet. Tap "+ Add Note" above to create one.</div>`;
+      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No notes yet. Tap "+ Add Note" above to create one.</div>`;
 
       // Money Tab
       const liquidAll = state.accounts.filter(a => a.type !== 'credit');
       document.getElementById('liquidAccountsList').innerHTML = liquidAll.length ? liquidAll.map(acc => `
         <div class="tx-card" data-open-acc-detail="${acc.id}" style="cursor:pointer;">
           <div class="tx-left">
-            <div class="cat-icon-box" style="font-weight:700; font-size:0.75rem;">${acc.type === 'cash' ? 'CASH' : (acc.code || 'BNK')}</div>
+            <div class="cat-icon-box" style="font-weight:700; font-size:0.74rem;">${acc.type === 'cash' ? 'CASH' : (acc.code || 'BNK')}</div>
             <div>
               <div class="tx-title">${acc.name}</div>
               <div class="tx-sub">${acc.type === 'cash' ? 'Cash in hand' : 'Bank account'} · Tap for history</div>
@@ -1768,10 +1796,10 @@
           </div>
           <div style="text-align:right;">
             <div class="tx-amt amt-income">${fmt(acc.balance)}</div>
-            <button class="sort-pill" style="padding:2px 6px; font-size:0.65rem; margin-top:4px;" data-del-acc="${acc.id}">Delete</button>
+            <button class="sort-pill" style="padding:2px 8px; font-size:0.65rem; margin-top:4px;" data-del-acc="${acc.id}">Delete</button>
           </div>
         </div>
-      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No Cash or Bank accounts yet.</div>`;
+      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No Cash or Bank accounts yet.</div>`;
 
       const cards = state.accounts.filter(a => a.type === 'credit');
       const totalDue = cards.reduce((s, c) => s + Number(c.borrowed || 0), 0);
@@ -1787,7 +1815,7 @@
                 <div class="tx-title">💳 ${cc.name}</div>
                 <div class="tx-sub">Tap card for statement &amp; transactions</div>
               </div>
-              <button class="sort-pill" style="padding:2px 7px; font-size:0.68rem;" data-del-acc="${cc.id}">✕</button>
+              <button class="sort-pill" style="padding:2px 8px; font-size:0.68rem;" data-del-acc="${cc.id}">✕</button>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--rose);"></div></div>
             <div class="cc-grid">
@@ -1795,10 +1823,10 @@
               <div><span style="color:var(--muted)">Borrowed</span><br/><strong style="color:var(--rose)">${fmt(borrowed)}</strong></div>
               <div><span style="color:var(--muted)">Available</span><br/><strong class="amt-income">${fmt(avail)}</strong></div>
             </div>
-            <button class="btn btn-lime btn-sm" data-repay-card="${cc.id}">Repay Card Bill</button>
+            <button class="btn btn-accent btn-sm" data-repay-card="${cc.id}">Repay Card Bill</button>
           </div>
         `;
-      }).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No Credit Cards added yet.</div>`;
+      }).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No Credit Cards added yet.</div>`;
 
       renderAccountDetailPage();
     }
@@ -1820,7 +1848,7 @@
               <div class="section-title">💳 ${acc.name}</div>
               <div class="tx-sub">Credit Card Statement</div>
             </div>
-            <button class="btn btn-lime btn-sm" data-repay-card="${acc.id}">Repay Bill</button>
+            <button class="btn btn-accent btn-sm" data-repay-card="${acc.id}">Repay Bill</button>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--rose);"></div></div>
           <div class="cc-grid">
@@ -1834,14 +1862,14 @@
         headerCard.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <div class="cat-icon-box" style="font-weight:700; font-size:0.78rem;">${isCash ? 'CASH' : (acc.code || 'BNK')}</div>
+              <div class="cat-icon-box" style="font-weight:700; font-size:0.75rem;">${isCash ? 'CASH' : (acc.code || 'BNK')}</div>
               <div>
                 <div class="section-title">${acc.name}</div>
                 <div class="tx-sub">${isCash ? 'Cash in hand' : 'Bank account'}</div>
               </div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:0.68rem; color:var(--muted);">Current Balance</div>
+              <div style="font-size:0.7rem; color:var(--muted);">Current Balance</div>
               <div style="font-size:1.15rem; font-weight:700; color:var(--green);">${fmt(acc.balance)}</div>
             </div>
           </div>
@@ -1861,7 +1889,6 @@
       }
 
       listEl.innerHTML = accTxs.map(tx => {
-        const isFrom = String(tx.fromId) === String(acc.id);
         const isTo = String(tx.toId) === String(acc.id);
         const iso = tx.isoDate || toIsoDate(parseTxDate(tx));
         const shortDate = new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -2120,9 +2147,9 @@
         openEntryModal('expense', '', null, activeAccountDetailId || '');
       } else if (action === 'toggle-theme') {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         applyTheme();
-        showToast(state.theme === 'dark' ? 'Emerald Dark Mode' : 'Clean Light Mode');
+        showToast(state.theme === 'dark' ? 'Obsidian Dark Theme' : 'Warm Light Theme');
       } else if (action === 'prev-month') {
         if (periodMode === 'yearly') {
           viewYear--;
@@ -2141,7 +2168,7 @@
         renderAll();
       } else if (action === 'toggle-sort') {
         sortMode = sortMode === 'date' ? 'amount' : 'date';
-        document.getElementById('sortBtn').textContent = `⇅ Sort: ${sortMode === 'date' ? 'Date' : 'Amount'}`;
+        document.getElementById('sortBtn').textContent = `⇅ ${sortMode === 'date' ? 'Date' : 'Amount'}`;
         renderAll();
       } else if (action === 'open-profile') {
         document.getElementById('profName').value = state.profile.name || '';
@@ -2327,18 +2354,14 @@
       }
     });
 
-    // Sticky compact calendar bar + period/month selector on scroll down; expand Networth at top
     window.addEventListener('scroll', () => {
       const heroCard = document.getElementById('limeHeroCard');
-      const filterBox = document.querySelector('.period-filter-box');
       if (!heroCard) return;
       const y = window.scrollY || document.documentElement.scrollTop;
       if (y > 48) {
         heroCard.classList.add('is-collapsed');
-        if (filterBox) filterBox.classList.add('is-stuck');
       } else if (y < 16) {
         heroCard.classList.remove('is-collapsed');
-        if (filterBox) filterBox.classList.remove('is-stuck');
       }
     }, { passive: true });
 
@@ -2346,3 +2369,4 @@
   </script>
 </body>
 </html>
+```
