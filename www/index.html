@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090D16" />
+  <title>Paisakkaran — Personal Finance</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (Modern Fintech Emerald Dark & Light Mode)
+       ========================================================================== */
+    :root {
+      --bg: #090D16;
+      --surface: #111827;
+      --surface-2: #1F2937;
+      --border: #2D3748;
+      --text: #F9FAFB;
+      --muted: #9CA3AF;
+      --lime: #10B981;
+      --lime-text: #022C22;
+      --lime-dim: rgba(16, 185, 129, 0.16);
+      --rose: #F43F5E;
+      --rose-dim: rgba(244, 63, 94, 0.16);
+      --green: #34D399;
+      --amber: #FBBF24;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      --font-mono: 'Courier New', Courier, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.light {
+      --bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-2: #E5E7EB;
+      --border: #D1D5DB;
+      --text: #111827;
+      --muted: #6B7280;
+      --lime: #059669;
+      --lime-text: #FFFFFF;
+      --lime-dim: rgba(5, 150, 105, 0.14);
+      --rose: #E11D48;
+      --rose-dim: rgba(225, 29, 72, 0.14);
+      --green: #059669;
+      --amber: #D97706;
+      --shadow: 0 10px 28px rgba(17, 24, 39, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(136px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER & THEME SWITCHER
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--lime-text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .greeting-text {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* ==========================================================================
+       3. STICKY HERO CALENDAR HEADER & COLLAPSIBLE NETWORTH BOX
+       ========================================================================== */
+    .lime-card {
+      position: sticky;
+      top: calc(8px + var(--safe-top));
+      z-index: 42;
+      background: var(--lime);
+      color: var(--lime-text);
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+      transition: padding 0.22s ease, border-radius 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .lime-card.is-collapsed {
+      padding: 10px 16px;
+      border-radius: 16px 16px 0 0;
+      gap: 0;
+      box-shadow: none;
+    }
+
+    .lime-collapsible {
+      max-height: 160px;
+      opacity: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin 0.2s ease;
+    }
+
+    .lime-card.is-collapsed .lime-collapsible {
+      max-height: 0;
+      opacity: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .lime-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .month-arrow {
+      background: rgba(0, 0, 0, 0.14);
+      border: none;
+      color: var(--lime-text);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-arrow:active {
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .hero-expense-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      transition: font-size 0.2s ease;
+    }
+
+    .lime-card.is-collapsed .hero-expense-val {
+      font-size: 1.15rem;
+    }
+
+    .lime-sub-line {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.9;
+      line-height: 1.45;
+    }
+
+    .lime-net-box {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.25);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    html.light .lime-net-box {
+      border-top-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .lime-net-split {
+      font-size: 0.7rem;
+      opacity: 0.88;
+    }
+
+    /* ==========================================================================
+       4. STICKY PERIOD FILTER BOX (Daily / Weekly / Monthly / Yearly) & CHIPS
+       ========================================================================== */
+    .period-filter-box {
+      position: sticky;
+      top: calc(54px + var(--safe-top));
+      z-index: 41;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-radius 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .period-filter-box.is-stuck {
+      border-radius: 0 0 16px 16px;
+      border-top: none;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .period-tab {
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .period-tab[data-period="daily"].active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38BDF8;
+      color: #38BDF8;
+    }
+
+    .period-tab[data-period="weekly"].active {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: #C084FC;
+      color: #C084FC;
+    }
+
+    .period-tab[data-period="monthly"].active {
+      background: var(--lime-dim);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .period-tab[data-period="yearly"].active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: #FBBF24;
+      color: #FBBF24;
+    }
+
+    html.light .period-tab[data-period="yearly"].active {
+      color: #B45309;
+    }
+
+    .sub-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .sub-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sub-chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .sub-strip[data-mode="daily"] .sub-chip.active {
+      background: #0284C7;
+      border-color: #38BDF8;
+      color: #FFFFFF;
+    }
+
+    .sub-strip[data-mode="weekly"] .sub-chip.active {
+      background: #7E22CE;
+      border-color: #C084FC;
+      color: #FFFFFF;
+    }
+
+    .sub-strip[data-mode="monthly"] .sub-chip.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--lime-text);
+    }
+
+    .sub-strip[data-mode="yearly"] .sub-chip.active {
+      background: #D97706;
+      border-color: #FBBF24;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       5. SORT CONTROLS & SWIPEABLE TRANSACTION CARDS
+       ========================================================================== */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+
+    .swipe-hint {
+      font-size: 0.67rem;
+      color: var(--muted);
+    }
+
+    .sort-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+
+    .date-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .date-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .swipe-row {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .swipe-actions-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-radius: 16px;
+      background: var(--surface-2);
+    }
+
+    .swipe-action-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swipe-action-btn:active {
+      transform: scale(0.9);
+    }
+
+    .btn-swipe-edit {
+      background: var(--lime);
+      color: var(--lime-text);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-swipe-delete {
+      background: var(--rose);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+    }
+
+    .tx-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transform: translateX(0px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      cursor: grab;
+    }
+
+    .tx-card.dragging {
+      transition: none;
+      cursor: grabbing;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .cat-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .tx-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-sub {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-amt {
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .amt-expense { color: var(--rose); }
+    .amt-income { color: var(--green); }
+    .amt-transfer { color: var(--amber); }
+
+    /* ==========================================================================
+       6. SECONDARY CARDS (Reports, Notes, Money / Credit Cards)
+       ========================================================================== */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-lime {
+      background: var(--lime);
+      color: var(--lime-text);
+      border-color: var(--lime);
+    }
+
+    .btn-danger {
+      background: var(--rose-dim);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      border-radius: 9px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--lime);
+      transition: width 0.25s ease;
+    }
+
+    .cc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.7rem;
+    }
+
+    .cc-grid div {
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 9px;
+    }
+
+    /* ==========================================================================
+       7. BOTTOM NAVIGATION & ELEVATED '+' BUTTON
+       ========================================================================== */
+    .floating-center-plus {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(74px + var(--safe-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      background: var(--lime);
+      color: var(--lime-text);
+      border: 3px solid var(--bg);
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), 0 4px 12px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 60;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .floating-center-plus:active {
+      transform: translateX(-50%) scale(0.92);
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 50;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-icon-wrap {
+      padding: 4px 11px;
+      border-radius: 11px;
+      font-size: 1.02rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--lime);
+      font-weight: 700;
+    }
+
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--lime-dim);
+    }
+
+    /* ==========================================================================
+       8. MODALS, CONFIRM DIALOG & TOAST NOTIFICATIONS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-backdrop.center-dialog {
+      align-items: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dialog-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.18s ease;
+    }
+
+    .dialog-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dialog-msg {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--lime);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.error {
+      border-color: var(--rose);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--lime-dim);
+      color: var(--lime);
+      border-color: var(--lime);
+      font-weight: 700;
+    }
+
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bank-chip {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .bank-chip.active {
+      border-color: var(--lime);
+      background: var(--lime-dim);
+      font-weight: 700;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .note-card:active {
+      transform: scale(0.985);
+    }
+
+    .note-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .note-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .note-date {
+      font-size: 0.68rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .note-body {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toast-banner" id="toastBanner">
+    <span id="toastIcon">●</span>
+    <span id="toastText">Saved</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="user-chip">
+        <div class="avatar-circle" id="userInitials">PK</div>
+        <div class="greeting-text" id="userGreeting">Paisakkaran</div>
+      </div>
+      <div class="header-btns">
+        <button class="icon-circle-btn" data-action="toggle-theme" id="themeToggleBtn" title="Switch Dark / Light Theme">☀️</button>
+        <button class="icon-circle-btn" data-action="open-profile" title="Settings & Cloud Sync">⚙</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME -->
+    <main id="tab-home">
+      <section class="lime-card" id="limeHeroCard">
+        <div class="lime-top-row">
+          <div class="month-nav">
+            <button class="month-arrow" data-action="prev-month">&lt;</button>
+            <span id="activeMonthLabel">December 2026</span>
+            <button class="month-arrow" data-action="next-month">&gt;</button>
+          </div>
+          <div class="hero-expense-val" id="heroMonthExpense">₹0</div>
+        </div>
+        <div class="lime-collapsible">
+          <div class="lime-sub-line" id="heroMonthStats">
+            0 transactions<br/>
+            Money in ₹0 · Kept ₹0
+          </div>
+          <div class="lime-net-box">
+            <div id="heroNetTotal">Total Net Balance: ₹0</div>
+            <div class="lime-net-split" id="heroNetSplit">Cash in hand ₹0 · Bank accounts ₹0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Period Filter Bar (Daily / Weekly / Monthly / Yearly) -->
+      <section class="period-filter-box">
+        <div class="period-tabs">
+          <button class="period-tab" data-period="daily">Daily</button>
+          <button class="period-tab" data-period="weekly">Weekly</button>
+          <button class="period-tab active" data-period="monthly">Monthly</button>
+          <button class="period-tab" data-period="yearly">Yearly</button>
+        </div>
+        <div class="sub-strip" id="periodSubStrip" data-mode="monthly"></div>
+      </section>
+
+      <div class="controls-row">
+        <span class="swipe-hint">⇄ Swipe right to edit · left to delete</span>
+        <button class="sort-pill" data-action="toggle-sort" id="sortBtn">⇅ Sort: Date</button>
+      </div>
+
+      <div id="groupedTxList"></div>
+    </main>
+
+    <!-- TAB 2: REPORTS -->
+    <main id="tab-reports" class="hidden">
+      <div class="panel-card">
+        <div class="section-title">Monthly Summary</div>
+        <div class="cc-grid">
+          <div><span style="color:var(--muted)">Income</span><br/><strong class="amt-income" id="repIncome">₹0</strong></div>
+          <div><span style="color:var(--muted)">Expense</span><br/><strong class="amt-expense" id="repExpense">₹0</strong></div>
+          <div><span style="color:var(--muted)">Saved</span><br/><strong id="repSaved">₹0</strong></div>
+        </div>
+      </div>
+      <div class="panel-card" style="margin-top: 12px;">
+        <div class="section-title">Spending by Category</div>
+        <div id="reportCatBars" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: NOTES -->
+    <main id="tab-notes" class="hidden">
+      <div class="section-head">
+        <span class="section-title">Quick Notes</span>
+        <button class="btn btn-lime btn-sm" data-action="open-note-modal">+ Add Note</button>
+      </div>
+      <div id="notesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
+
+    <!-- TAB 4: MONEY -->
+    <main id="tab-money" class="hidden">
+      <div class="panel-card" style="margin-bottom: 14px; border-color: var(--lime);">
+        <div class="section-title" style="color: var(--lime);">Net Balance Summary</div>
+        <div class="cc-grid">
+          <div><span style="color:var(--muted)">Net Balance</span><br/><strong class="amt-income" id="moneyNetTotal">₹0</strong></div>
+          <div><span style="color:var(--muted)">Cash in Hand</span><br/><strong id="moneyCashTotal">₹0</strong></div>
+          <div><span style="color:var(--muted)">Bank Total</span><br/><strong id="moneyBankTotal">₹0</strong></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">Cash &amp; Bank Accounts</span>
+        <button class="btn btn-lime btn-sm" data-action="open-account-modal">+ Add</button>
+      </div>
+      <div id="liquidAccountsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <button class="btn" style="margin-top: 12px; border-color: var(--lime);" data-action="open-transfer-modal">
+        ⇄ Self Transfer (Bank ↔ Bank / Cash ↔ Bank)
+      </button>
+
+      <div class="section-head" style="margin-top: 20px;">
+        <span class="section-title">Credit Cards (Separate)</span>
+        <span style="font-size:0.72rem; color:var(--muted);" id="totalCardDueLabel">Due: ₹0</span>
+      </div>
+      <div id="creditCardsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
+
+    <!-- TAB 5: INDIVIDUAL ACCOUNT LEDGER PAGE -->
+    <main id="tab-account-detail" class="hidden">
+      <div class="section-head">
+        <button class="sort-pill" data-action="back-to-money">← Back to Money</button>
+        <button class="btn btn-lime btn-sm" id="accDetailAddBtn" data-action="add-for-account">+ Add Entry</button>
+      </div>
+
+      <div class="panel-card" id="accDetailHeaderCard" style="margin-bottom: 14px;"></div>
+
+      <div class="section-head">
+        <span class="section-title">Account Transactions</span>
+        <span style="font-size:0.72rem; color:var(--muted);" id="accDetailTxCount">0 entries</span>
+      </div>
+
+      <div id="accDetailTxList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </main>
+  </div>
+
+  <!-- Elevated Center '+' Button & Bottom Navigation -->
+  <button class="floating-center-plus" data-action="open-entry-modal" title="Add New Entry" aria-label="Add New Entry">+</button>
+
+  <nav class="bottom-nav-wrap">
+    <button class="nav-btn" data-tab="reports">
+      <span class="nav-icon-wrap">ılı</span>
+      <span>Reports</span>
+    </button>
+    <button class="nav-btn" data-tab="notes">
+      <span class="nav-icon-wrap">✎</span>
+      <span>Notes</span>
+    </button>
+    <button class="nav-btn active" data-tab="home">
+      <span class="nav-icon-wrap">⌂</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="money">
+      <span class="nav-icon-wrap">▤</span>
+      <span>Money</span>
+    </button>
+    <button class="nav-btn" data-action="open-profile">
+      <span class="nav-icon-wrap">☁</span>
+      <span>Sync</span>
+    </button>
+  </nav>
+
+  <!-- Custom Confirmation Modal -->
+  <div class="modal-backdrop center-dialog" id="confirmModal">
+    <div class="dialog-card">
+      <div class="dialog-title" id="confirmTitle">Confirm Action</div>
+      <div class="dialog-msg" id="confirmMessage">Are you sure?</div>
+      <div class="dialog-actions">
+        <button class="btn" id="confirmCancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Google Sheets Sync Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <span class="section-title">Paisakkaran Settings &amp; Sync</span>
+        <button class="sort-pill" data-close="profileModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="profName" placeholder="e.g., Sree" />
+      </div>
+      <div class="form-group">
+        <label>Google Sheets Web App URL (Auto-Sync)</label>
+        <input type="url" id="profSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <button class="btn btn-lime" data-action="save-profile">Save Settings</button>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button class="btn btn-sm" data-action="cloud-push">☁ Push to Sheet</button>
+        <button class="btn btn-sm" data-action="cloud-pull">☁ Pull from Sheet</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button class="btn btn-sm" data-action="export-backup">⬇ Export JSON</button>
+        <label class="btn btn-sm" style="text-align: center; cursor: pointer;">
+          ⬆ Restore JSON
+          <input type="file" id="importBackupFile" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Account / Credit Card Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <span class="section-title">Add Cash, Bank or Credit Card</span>
+        <button class="sort-pill" data-close="accountModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="accType">
+          <option value="bank">Bank Account</option>
+          <option value="cash">Cash in Hand</option>
+          <option value="credit">Credit Card</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quick Select Bank / Wallet</label>
+        <div class="bank-grid" id="bankPresets"></div>
+      </div>
+      <div class="form-group">
+        <label>Account / Card Name</label>
+        <input type="text" id="accName" placeholder="e.g., SBI Savings / Cash in Hand" />
+      </div>
+      <div class="form-group" id="liquidBalanceGroup">
+        <label>Current Balance (₹)</label>
+        <input type="number" id="accBalance" value="0" step="0.01" />
+      </div>
+      <div class="form-group hidden" id="creditLimitGroup">
+        <label>Total Credit Limit (₹)</label>
+        <input type="number" id="ccLimit" value="0" step="0.01" />
+      </div>
+      <div class="form-group hidden" id="creditBorrowedGroup">
+        <label>Current Borrowed / Used (₹)</label>
+        <input type="number" id="ccBorrowed" value="0" step="0.01" />
+      </div>
+      <button class="btn btn-lime" data-action="save-account">Save Account</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Transaction Entry Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <span class="section-title" id="entryModalTitle">New Entry</span>
+        <button class="sort-pill" data-close="entryModal">✕</button>
+      </div>
+      <div class="seg-tabs" id="entryTypeTabs">
+        <button class="seg-btn active" data-entry-type="expense">Expense</button>
+        <button class="seg-btn" data-entry-type="income">Income</button>
+        <button class="seg-btn" data-entry-type="transfer">Transfer</button>
+        <button class="seg-btn" data-entry-type="repay">Pay Card</button>
+      </div>
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="entryAmount" placeholder="0" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="entryDateInput" />
+      </div>
+      <div class="form-group">
+        <label id="fromAccLabel">Paid From</label>
+        <select id="entryFromAcc"></select>
+      </div>
+      <div class="form-group hidden" id="toAccGroup">
+        <label id="toAccLabel">Transfer To</label>
+        <select id="entryToAcc"></select>
+      </div>
+      <div class="form-group" id="categoryGroup">
+        <label>Category</label>
+        <input type="text" id="entryCategory" list="catSuggestions" placeholder="Food, Entertainment, Gifts, Bills..." />
+        <datalist id="catSuggestions">
+          <option value="Food"></option>
+          <option value="Entertainment"></option>
+          <option value="Gifts"></option>
+          <option value="Travel"></option>
+          <option value="Bills"></option>
+          <option value="Shopping"></option>
+          <option value="Salary"></option>
+          <option value="Other"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>Title / Note</label>
+        <input type="text" id="entryNote" placeholder="e.g., Lunch, Book, Family Transfer..." />
+      </div>
+      <button class="btn btn-lime" data-action="save-entry">Save Entry</button>
+      <button class="btn btn-danger hidden" id="deleteEntryBtn" data-action="delete-editing-entry">Delete Entry</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Note Modal -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <span class="section-title" id="noteModalTitle">New Note</span>
+        <button class="sort-pill" data-close="noteModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="noteTitleInput" placeholder="e.g., Monthly Budget Reminder, Shopping List..." />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="noteBodyInput" placeholder="Write your note here..."></textarea>
+      </div>
+      <button class="btn btn-lime" data-action="save-note">Save Note</button>
+      <button class="btn btn-danger hidden" id="deleteNoteBtn" data-action="delete-editing-note">Delete Note</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'paisakkaran_standalone_v1';
+    const BANKS = ['SBI', 'HDFC', 'ICICI', 'Axis', 'Kotak', 'Federal', 'Canara', 'PNB', 'BoB', 'IDFC', 'IndusInd', 'Cash'];
+    const CAT_ICONS = {
+      food: '🍴', dining: '🍴', lunch: '🍴', choru: '🍴',
+      entertainment: '🎮', movie: '🎮', book: '🎮',
+      gifts: '🎁', gift: '🎁', family: '🎁',
+      travel: '⛽', fuel: '⛽', bus: '🚌',
+      bills: '⚡', recharge: '📱',
+      shopping: '🛍', salary: '💰', income: '💰'
+    };
+
+    let state = {
+      profile: { name: '', place: '', syncUrl: '' },
+      theme: 'dark',
+      accounts: [],
+      transactions: [],
+      notes: []
+    };
+
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let periodMode = 'monthly'; // 'daily' | 'weekly' | 'monthly' | 'yearly'
+    let selectedIsoDate = '';
+    let selectedWeek = 1;
+    let sortMode = 'date';
+    let activeEntryType = 'expense';
+    let editingTxId = null;
+    let editingNoteId = null;
+    let selectedBankCode = '';
+    let activeAccountDetailId = null;
+    let toastTimer = null;
+
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+      icon.textContent = isError ? '✕' : '✓';
+      icon.style.color = isError ? 'var(--rose)' : 'var(--lime)';
+      text.textContent = message;
+      banner.classList.toggle('error', isError);
+      banner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove('show'), 2600);
+    }
+
+    function showConfirm(title, message, okLabel = 'Delete', isDanger = true) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        okBtn.textContent = okLabel;
+        okBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-lime';
+        modal.classList.add('open');
+
+        const cleanup = (result) => {
+          modal.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function fmt(num) {
+      return '₹' + Math.round(Number(num || 0)).toLocaleString('en-IN');
+    }
+
+    function getCatIcon(cat) {
+      const key = (cat || '').toLowerCase();
+      for (const k in CAT_ICONS) {
+        if (key.includes(k)) return CAT_ICONS[k];
+      }
+      return '◎';
+    }
+
+    function toIsoDate(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseTxDate(tx) {
+      if (tx.isoDate) return new Date(tx.isoDate + 'T00:00:00');
+      const parsed = Date.parse(`${tx.date} ${new Date().getFullYear()}`);
+      return isNaN(parsed) ? new Date() : new Date(parsed);
+    }
+
+    function formatDisplayDate(iso) {
+      const todayIso = toIsoDate(new Date());
+      const yest = new Date(); yest.setDate(yest.getDate() - 1);
+      const yestIso = toIsoDate(yest);
+      if (iso === todayIso) return 'Today';
+      if (iso === yestIso) return 'Yesterday';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    }
+
+    function applyTheme() {
+      const isLight = state.theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      document.getElementById('themeToggleBtn').textContent = isLight ? '🌙' : '☀️';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#F3F4F6' : '#090D16');
+    }
+
+    function seedSampleDataIfEmpty() {
+      const todayIso = toIsoDate(new Date());
+      const yest = new Date(); yest.setDate(yest.getDate() - 1);
+      const yestIso = toIsoDate(yest);
+      const shortYest = yest.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+      state.accounts = [
+        { id: 'acc_cash_1', type: 'cash', name: 'Cash in Hand', code: 'CASH', balance: 2500 },
+        { id: 'acc_bank_1', type: 'bank', name: 'Primary Bank', code: 'BANK', balance: 15000 },
+        { id: 'acc_cc_1', type: 'credit', name: 'Credit Card', code: 'CARD', limit: 50000, borrowed: 1200 }
+      ];
+      state.transactions = [
+        { id: 'tx_1', type: 'income', amount: 25000, fromId: 'acc_bank_1', category: 'Salary', title: 'Monthly Income', subtitle: 'Primary Bank', isoDate: yestIso, date: shortYest },
+        { id: 'tx_2', type: 'expense', amount: 120, fromId: 'acc_cash_1', category: 'Food', title: 'Lunch', subtitle: 'Cash in Hand', isoDate: todayIso, date: 'Today' }
+      ];
+      state.notes = [
+        { id: 'note_1', title: 'Welcome to Paisakkaran', body: 'Tap + below to record expenses, income, or transfers. Swipe any entry left to delete or right to edit.', updatedAt: 'Today' }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.profile = Object.assign({ name: '', place: '', syncUrl: '' }, parsed.profile || {});
+          state.theme = parsed.theme || 'dark';
+          state.accounts = parsed.accounts || [];
+          state.transactions = parsed.transactions || [];
+          state.notes = parsed.notes || [];
+          const seenIds = new Set();
+          state.accounts.forEach((acc, idx) => {
+            if (!acc.id || seenIds.has(acc.id)) {
+              acc.id = `acc_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            }
+            seenIds.add(acc.id);
+            acc.balance = Number(acc.balance || 0);
+            acc.limit = Number(acc.limit || 0);
+            acc.borrowed = Number(acc.borrowed || 0);
+          });
+        } else {
+          seedSampleDataIfEmpty();
+        }
+      } catch (e) {
+        seedSampleDataIfEmpty();
+      }
+      selectedIsoDate = toIsoDate(new Date());
+      selectedWeek = Math.min(4, Math.ceil(new Date().getDate() / 7));
+      applyTheme();
+      renderAll();
+    }
+
+    async function pushToCloud(silent = true) {
+      const url = (state.profile.syncUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Paste Google Sheets URL first', true);
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Offline — will auto-sync when online', true);
+        return;
+      }
+      try {
+        const cleanAccounts = state.accounts.map(a => ({ id: a.id, type: a.type, name: a.name, code: a.code, balance: a.balance, limit: a.limit, borrowed: a.borrowed }));
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ profile: state.profile, accounts: cleanAccounts, transactions: state.transactions, notes: state.notes })
+        });
+        if (!silent) showToast('Synced to Google Sheets!');
+      } catch (e) {
+        if (!silent) showToast('Sync failed — saved offline', true);
+      }
+    }
+
+    async function pullFromCloud() {
+      const url = (state.profile.syncUrl || '').trim();
+      if (!url) return showToast('Paste Google Sheets URL first', true);
+      try {
+        const res = await fetch(url, { redirect: 'follow' });
+        const data = await res.json();
+        if (data.empty) return showToast('Google Sheet backup is empty', true);
+        const ok = await showConfirm('Restore from Sheet?', 'Replace current data with your Google Sheet backup?', 'Restore', false);
+        if (ok) {
+          state.accounts = data.accounts || [];
+          state.transactions = data.transactions || [];
+          state.notes = data.notes || [];
+          if (data.profile && data.profile.name) state.profile.name = data.profile.name;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          showToast('Restored from Google Sheets!');
+        }
+      } catch (e) {
+        showToast('Could not pull from Sheet', true);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (state.profile.syncUrl) pushToCloud(true);
+    }
+
+    function applyTxEffect(tx, multiplier = 1) {
+      const amt = Number(tx.amount) * multiplier;
+      const fromAcc = state.accounts.find(a => String(a.id) === String(tx.fromId));
+      const toAcc = state.accounts.find(a => String(a.id) === String(tx.toId));
+      if (tx.type === 'expense' && fromAcc) {
+        if (fromAcc.type === 'credit') fromAcc.borrowed = Math.max(0, Number(fromAcc.borrowed || 0) + amt);
+        else fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+      } else if (tx.type === 'income' && fromAcc) {
+        fromAcc.balance = Number(fromAcc.balance || 0) + amt;
+      } else if (tx.type === 'transfer' && fromAcc && toAcc) {
+        fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+        toAcc.balance = Number(toAcc.balance || 0) + amt;
+      } else if (tx.type === 'repay' && fromAcc && toAcc) {
+        fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+        toAcc.borrowed = Math.max(0, Number(toAcc.borrowed || 0) - amt);
+      }
+    }
+
+    function attachSwipeHandlers() {
+      document.querySelectorAll('.tx-card[data-swipe-id]').forEach(card => {
+        let startX = 0, currentX = 0, isDragging = false;
+        const maxReveal = 64;
+
+        const onStart = (clientX) => {
+          document.querySelectorAll('.tx-card').forEach(other => {
+            if (other !== card) other.style.transform = 'translateX(0px)';
+          });
+          startX = clientX;
+          isDragging = true;
+          card.classList.add('dragging');
+        };
+
+        const onMove = (clientX) => {
+          if (!isDragging) return;
+          const dx = clientX - startX;
+          currentX = Math.max(-maxReveal, Math.min(maxReveal, dx));
+          card.style.transform = `translateX(${currentX}px)`;
+        };
+
+        const onEnd = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          card.classList.remove('dragging');
+          if (currentX > 32) {
+            card.style.transform = `translateX(${maxReveal}px)`;
+          } else if (currentX < -32) {
+            card.style.transform = `translateX(-${maxReveal}px)`;
+          } else {
+            card.style.transform = 'translateX(0px)';
+          }
+          currentX = 0;
+        };
+
+        card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+        card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+        card.addEventListener('touchend', onEnd);
+
+        card.addEventListener('mousedown', e => onStart(e.clientX));
+        window.addEventListener('mousemove', e => { if (isDragging) onMove(e.clientX); });
+        window.addEventListener('mouseup', () => { if (isDragging) onEnd(); });
+      });
+    }
+
+    function getWeekOfMonth(dateObj) {
+      return Math.min(4, Math.ceil(dateObj.getDate() / 7));
+    }
+
+    function renderSubStrip() {
+      const strip = document.getElementById('periodSubStrip');
+      strip.dataset.mode = periodMode;
+
+      document.querySelectorAll('.period-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === periodMode);
+      });
+
+      if (periodMode === 'monthly') {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        strip.innerHTML = months.map((m, idx) => `
+          <button class="sub-chip ${idx === viewMonth ? 'active' : ''}" data-pick-month="${idx}">
+            ${m} ${String(viewYear).slice(-2)}
+          </button>
+        `).join('');
+      } else if (periodMode === 'yearly') {
+        const yearsSet = new Set([viewYear - 1, viewYear, viewYear + 1]);
+        state.transactions.forEach(tx => yearsSet.add(parseTxDate(tx).getFullYear()));
+        const years = Array.from(yearsSet).sort((a, b) => a - b);
+        strip.innerHTML = years.map(y => `
+          <button class="sub-chip ${y === viewYear ? 'active' : ''}" data-pick-year="${y}">
+            ${y}
+          </button>
+        `).join('');
+      } else if (periodMode === 'weekly') {
+        const shortM = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'short' });
+        const weeks = [
+          { w: 1, label: `W1 (1–7 ${shortM})` },
+          { w: 2, label: `W2 (8–14 ${shortM})` },
+          { w: 3, label: `W3 (15–21 ${shortM})` },
+          { w: 4, label: `W4 (22+ ${shortM})` }
+        ];
+        strip.innerHTML = weeks.map(item => `
+          <button class="sub-chip ${item.w === selectedWeek ? 'active' : ''}" data-pick-week="${item.w}">
+            ${item.label}
+          </button>
+        `).join('');
+      } else if (periodMode === 'daily') {
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const shortM = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'short' });
+        const chips = [];
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          chips.push(`
+            <button class="sub-chip ${iso === selectedIsoDate ? 'active' : ''}" data-pick-day="${iso}">
+              ${day} ${shortM}
+            </button>
+          `);
+        }
+        strip.innerHTML = chips.join('');
+      }
+
+      const activeChip = strip.querySelector('.sub-chip.active');
+      if (activeChip) {
+        activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function renderAll() {
+      const customName = (state.profile.name || '').trim();
+      if (customName) {
+        const parts = customName.split(/\s+/);
+        const initials = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : customName.slice(0, 2).toUpperCase();
+        document.getElementById('userInitials').textContent = initials;
+        document.getElementById('userGreeting').textContent = `Hey, ${customName}`;
+      } else {
+        document.getElementById('userInitials').textContent = 'PK';
+        document.getElementById('userGreeting').textContent = 'Paisakkaran';
+      }
+
+      if (!selectedIsoDate.startsWith(`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`)) {
+        selectedIsoDate = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-01`;
+      }
+
+      renderSubStrip();
+
+      let periodLabel = '';
+      const filteredTxs = state.transactions.filter(tx => {
+        const d = parseTxDate(tx);
+        const iso = tx.isoDate || toIsoDate(d);
+        if (periodMode === 'yearly') {
+          return d.getFullYear() === viewYear;
+        } else if (periodMode === 'monthly') {
+          return d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+        } else if (periodMode === 'weekly') {
+          return d.getFullYear() === viewYear && d.getMonth() === viewMonth && getWeekOfMonth(d) === selectedWeek;
+        } else {
+          return iso === selectedIsoDate;
+        }
+      });
+
+      if (periodMode === 'yearly') {
+        periodLabel = `Year ${viewYear}`;
+      } else if (periodMode === 'monthly') {
+        periodLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      } else if (periodMode === 'weekly') {
+        const shortM = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'short' });
+        periodLabel = `Week ${selectedWeek} · ${shortM} ${viewYear}`;
+      } else {
+        const d = new Date(selectedIsoDate + 'T00:00:00');
+        periodLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      document.getElementById('activeMonthLabel').textContent = periodLabel;
+
+      const periodExpense = filteredTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const periodIncome = filteredTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const kept = periodIncome - periodExpense;
+
+      const cashTotal = state.accounts.filter(a => a.type === 'cash').reduce((s, a) => s + Number(a.balance || 0), 0);
+      const bankTotal = state.accounts.filter(a => a.type === 'bank').reduce((s, a) => s + Number(a.balance || 0), 0);
+      const netTotal = cashTotal + bankTotal;
+
+      document.getElementById('heroMonthExpense').textContent = fmt(periodExpense);
+      document.getElementById('heroMonthStats').innerHTML = `${filteredTxs.length} transaction${filteredTxs.length === 1 ? '' : 's'}<br/>Money in ${fmt(periodIncome)} · Kept ${fmt(kept)}`;
+      document.getElementById('heroNetTotal').textContent = `Total Net Balance: ${fmt(netTotal)}`;
+      document.getElementById('heroNetSplit').textContent = `Cash in hand ${fmt(cashTotal)} · Bank accounts ${fmt(bankTotal)}`;
+
+      const mNet = document.getElementById('moneyNetTotal');
+      const mCash = document.getElementById('moneyCashTotal');
+      const mBank = document.getElementById('moneyBankTotal');
+      if (mNet) mNet.textContent = fmt(netTotal);
+      if (mCash) mCash.textContent = fmt(cashTotal);
+      if (mBank) mBank.textContent = fmt(bankTotal);
+
+      // Grouped Transactions List
+      const listEl = document.getElementById('groupedTxList');
+      if (!filteredTxs.length) {
+        listEl.innerHTML = `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No entries in ${periodLabel}. Tap + below to add one.</div>`;
+      } else {
+        const sorted = filteredTxs.slice().sort((a, b) => {
+          if (sortMode === 'amount') return Number(b.amount) - Number(a.amount);
+          return parseTxDate(b) - parseTxDate(a) || b.id.localeCompare(a.id);
+        });
+
+        const groups = {};
+        sorted.forEach(tx => {
+          const iso = tx.isoDate || toIsoDate(parseTxDate(tx));
+          if (!groups[iso]) groups[iso] = [];
+          groups[iso].push(tx);
+        });
+
+        listEl.innerHTML = Object.entries(groups).map(([iso, items]) => {
+          const dayExp = items.filter(i => i.type === 'expense').reduce((s, i) => s + Number(i.amount), 0);
+          const dayLabel = formatDisplayDate(iso);
+          const shortDate = new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+          return `
+            <div class="date-group">
+              <div class="date-header">
+                <span>${dayLabel}</span>
+                <span>${dayExp > 0 ? fmt(dayExp) : ''}</span>
+              </div>
+              ${items.map(tx => {
+                const amtClass = tx.type === 'income' ? 'amt-income' : (tx.type === 'transfer' || tx.type === 'repay' ? 'amt-transfer' : 'amt-expense');
+                const prefix = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '⇄ ');
+                const accObj = state.accounts.find(a => a.id === tx.fromId);
+                const accLabel = accObj ? accObj.name : '';
+                const subText = `${tx.category || 'General'} · ${tx.subtitle || accLabel} · ${shortDate}`;
+                return `
+                  <div class="swipe-row">
+                    <div class="swipe-actions-bg">
+                      <button class="swipe-action-btn btn-swipe-edit" data-edit-tx="${tx.id}" title="Edit">✎</button>
+                      <button class="swipe-action-btn btn-swipe-delete" data-delete-tx="${tx.id}" title="Delete">🗑</button>
+                    </div>
+                    <div class="tx-card" data-swipe-id="${tx.id}">
+                      <div class="tx-left">
+                        <div class="cat-icon-box">${getCatIcon(tx.category)}</div>
+                        <div style="min-width:0;">
+                          <div class="tx-title">${tx.title}</div>
+                          <div class="tx-sub">${subText}</div>
+                        </div>
+                      </div>
+                      <div class="tx-amt ${amtClass}">${prefix}${fmt(tx.amount)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+
+        attachSwipeHandlers();
+      }
+
+      // Reports Tab
+      document.getElementById('repIncome').textContent = fmt(periodIncome);
+      document.getElementById('repExpense').textContent = fmt(periodExpense);
+      document.getElementById('repSaved').textContent = fmt(kept);
+
+      const catTotals = {};
+      filteredTxs.filter(t => t.type === 'expense').forEach(t => {
+        const c = t.category || 'Other';
+        catTotals[c] = (catTotals[c] || 0) + Number(t.amount);
+      });
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      document.getElementById('reportCatBars').innerHTML = catEntries.length ? catEntries.map(([cat, amt]) => {
+        const pct = periodExpense > 0 ? Math.round((amt / periodExpense) * 100) : 0;
+        return `
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px;">
+              <span>${getCatIcon(cat)} ${cat} (${pct}%)</span>
+              <strong>${fmt(amt)}</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') : `<div style="color:var(--muted); font-size:0.78rem;">No expenses in ${periodLabel}.</div>`;
+
+      // Notes Tab
+      const notesListEl = document.getElementById('notesList');
+      notesListEl.innerHTML = state.notes.length ? state.notes.slice().reverse().map(n => `
+        <div class="note-card" data-edit-note="${n.id}">
+          <div class="note-card-head">
+            <div class="note-title">${n.title || 'Untitled Note'}</div>
+            <div class="note-date">${n.updatedAt || ''}</div>
+          </div>
+          ${n.body ? `<div class="note-body">${n.body}</div>` : ''}
+        </div>
+      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No notes yet. Tap "+ Add Note" above to create one.</div>`;
+
+      // Money Tab
+      const liquidAll = state.accounts.filter(a => a.type !== 'credit');
+      document.getElementById('liquidAccountsList').innerHTML = liquidAll.length ? liquidAll.map(acc => `
+        <div class="tx-card" data-open-acc-detail="${acc.id}" style="cursor:pointer;">
+          <div class="tx-left">
+            <div class="cat-icon-box" style="font-weight:700; font-size:0.75rem;">${acc.type === 'cash' ? 'CASH' : (acc.code || 'BNK')}</div>
+            <div>
+              <div class="tx-title">${acc.name}</div>
+              <div class="tx-sub">${acc.type === 'cash' ? 'Cash in hand' : 'Bank account'} · Tap for history</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="tx-amt amt-income">${fmt(acc.balance)}</div>
+            <button class="sort-pill" style="padding:2px 6px; font-size:0.65rem; margin-top:4px;" data-del-acc="${acc.id}">Delete</button>
+          </div>
+        </div>
+      `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No Cash or Bank accounts yet.</div>`;
+
+      const cards = state.accounts.filter(a => a.type === 'credit');
+      const totalDue = cards.reduce((s, c) => s + Number(c.borrowed || 0), 0);
+      document.getElementById('totalCardDueLabel').textContent = `Due: ${fmt(totalDue)}`;
+
+      document.getElementById('creditCardsList').innerHTML = cards.length ? cards.map(cc => {
+        const limit = Number(cc.limit || 0), borrowed = Number(cc.borrowed || 0), avail = Math.max(0, limit - borrowed);
+        const pct = limit > 0 ? Math.min(100, (borrowed / limit) * 100) : 0;
+        return `
+          <div class="panel-card" data-open-acc-detail="${cc.id}" style="cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="tx-title">💳 ${cc.name}</div>
+                <div class="tx-sub">Tap card for statement &amp; transactions</div>
+              </div>
+              <button class="sort-pill" style="padding:2px 7px; font-size:0.68rem;" data-del-acc="${cc.id}">✕</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--rose);"></div></div>
+            <div class="cc-grid">
+              <div><span style="color:var(--muted)">Limit</span><br/><strong>${fmt(limit)}</strong></div>
+              <div><span style="color:var(--muted)">Borrowed</span><br/><strong style="color:var(--rose)">${fmt(borrowed)}</strong></div>
+              <div><span style="color:var(--muted)">Available</span><br/><strong class="amt-income">${fmt(avail)}</strong></div>
+            </div>
+            <button class="btn btn-lime btn-sm" data-repay-card="${cc.id}">Repay Card Bill</button>
+          </div>
+        `;
+      }).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.78rem;">No Credit Cards added yet.</div>`;
+
+      renderAccountDetailPage();
+    }
+
+    function renderAccountDetailPage() {
+      if (!activeAccountDetailId) return;
+      const acc = state.accounts.find(a => String(a.id) === String(activeAccountDetailId));
+      if (!acc) return;
+
+      const headerCard = document.getElementById('accDetailHeaderCard');
+      if (acc.type === 'credit') {
+        const limit = Number(acc.limit || 0);
+        const borrowed = Number(acc.borrowed || 0);
+        const avail = Math.max(0, limit - borrowed);
+        const pct = limit > 0 ? Math.min(100, (borrowed / limit) * 100) : 0;
+        headerCard.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="section-title">💳 ${acc.name}</div>
+              <div class="tx-sub">Credit Card Statement</div>
+            </div>
+            <button class="btn btn-lime btn-sm" data-repay-card="${acc.id}">Repay Bill</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--rose);"></div></div>
+          <div class="cc-grid">
+            <div><span style="color:var(--muted)">Total Limit</span><br/><strong>${fmt(limit)}</strong></div>
+            <div><span style="color:var(--muted)">Borrowed</span><br/><strong style="color:var(--rose)">${fmt(borrowed)}</strong></div>
+            <div><span style="color:var(--muted)">Available</span><br/><strong class="amt-income">${fmt(avail)}</strong></div>
+          </div>
+        `;
+      } else {
+        const isCash = acc.type === 'cash';
+        headerCard.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="cat-icon-box" style="font-weight:700; font-size:0.78rem;">${isCash ? 'CASH' : (acc.code || 'BNK')}</div>
+              <div>
+                <div class="section-title">${acc.name}</div>
+                <div class="tx-sub">${isCash ? 'Cash in hand' : 'Bank account'}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.68rem; color:var(--muted);">Current Balance</div>
+              <div style="font-size:1.15rem; font-weight:700; color:var(--green);">${fmt(acc.balance)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const accTxs = state.transactions
+        .filter(tx => String(tx.fromId) === String(acc.id) || String(tx.toId) === String(acc.id))
+        .sort((a, b) => parseTxDate(b) - parseTxDate(a) || b.id.localeCompare(a.id));
+
+      document.getElementById('accDetailTxCount').textContent = `${accTxs.length} entr${accTxs.length === 1 ? 'y' : 'ies'}`;
+
+      const listEl = document.getElementById('accDetailTxList');
+      if (!accTxs.length) {
+        listEl.innerHTML = `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No transactions recorded for ${acc.name} yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = accTxs.map(tx => {
+        const isFrom = String(tx.fromId) === String(acc.id);
+        const isTo = String(tx.toId) === String(acc.id);
+        const iso = tx.isoDate || toIsoDate(parseTxDate(tx));
+        const shortDate = new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        let amtClass = 'amt-expense';
+        let prefix = '-';
+        if (tx.type === 'income') {
+          amtClass = 'amt-income';
+          prefix = '+';
+        } else if (tx.type === 'transfer') {
+          amtClass = isTo ? 'amt-income' : 'amt-transfer';
+          prefix = isTo ? '+' : '-';
+        } else if (tx.type === 'repay') {
+          if (acc.type === 'credit' && isTo) {
+            amtClass = 'amt-income';
+            prefix = '+';
+          } else {
+            amtClass = 'amt-transfer';
+            prefix = '-';
+          }
+        }
+
+        return `
+          <div class="swipe-row">
+            <div class="swipe-actions-bg">
+              <button class="swipe-action-btn btn-swipe-edit" data-edit-tx="${tx.id}" title="Edit">✎</button>
+              <button class="swipe-action-btn btn-swipe-delete" data-delete-tx="${tx.id}" title="Delete">🗑</button>
+            </div>
+            <div class="tx-card" data-swipe-id="${tx.id}">
+              <div class="tx-left">
+                <div class="cat-icon-box">${getCatIcon(tx.category)}</div>
+                <div style="min-width:0;">
+                  <div class="tx-title">${tx.title}</div>
+                  <div class="tx-sub">${tx.category || 'General'} · ${tx.subtitle || ''} · ${shortDate}</div>
+                </div>
+              </div>
+              <div class="tx-amt ${amtClass}">${prefix}${fmt(tx.amount)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachSwipeHandlers();
+    }
+
+    function openEntryModal(type = 'expense', presetToCardId = '', existingTx = null, presetFromAccId = '') {
+      if (!state.accounts.length) {
+        showToast('Add a Cash or Bank account first', true);
+        document.getElementById('accountModal').classList.add('open');
+        return;
+      }
+
+      editingTxId = existingTx ? existingTx.id : null;
+      activeEntryType = existingTx ? existingTx.type : type;
+
+      document.getElementById('entryModalTitle').textContent = existingTx ? 'Edit Entry' : 'New Entry';
+      document.getElementById('deleteEntryBtn').classList.toggle('hidden', !existingTx);
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.entryType === activeEntryType));
+
+      const liquid = state.accounts.filter(a => a.type !== 'credit');
+      const cards = state.accounts.filter(a => a.type === 'credit');
+      const fromSel = document.getElementById('entryFromAcc');
+      const toSel = document.getElementById('entryToAcc');
+      const toGroup = document.getElementById('toAccGroup');
+      const catGroup = document.getElementById('categoryGroup');
+
+      if (activeEntryType === 'expense') {
+        document.getElementById('fromAccLabel').textContent = 'Paid From (Cash / Bank / Card)';
+        fromSel.innerHTML = state.accounts.map(a => {
+          const tag = a.type === 'credit' ? 'CARD' : (a.type === 'cash' ? 'CASH' : 'BANK');
+          const balInfo = a.type === 'credit'
+            ? `Due: ${fmt(a.borrowed)} / Avail: ${fmt(Math.max(0, Number(a.limit || 0) - Number(a.borrowed || 0)))}`
+            : `Bal: ${fmt(a.balance)}`;
+          return `<option value="${a.id}">[${tag}] ${a.name} (${balInfo})</option>`;
+        }).join('');
+        toGroup.classList.add('hidden');
+        catGroup.classList.remove('hidden');
+      } else if (activeEntryType === 'income') {
+        document.getElementById('fromAccLabel').textContent = 'Deposit Into (Cash / Bank)';
+        fromSel.innerHTML = liquid.map(a => `<option value="${a.id}">[${a.type === 'cash' ? 'CASH' : 'BANK'}] ${a.name} (${fmt(a.balance)})</option>`).join('');
+        toGroup.classList.add('hidden');
+        catGroup.classList.remove('hidden');
+      } else if (activeEntryType === 'transfer') {
+        document.getElementById('fromAccLabel').textContent = 'From (Cash / Bank)';
+        document.getElementById('toAccLabel').textContent = 'To (Cash / Bank)';
+        const opts = liquid.map(a => `<option value="${a.id}">[${a.type === 'cash' ? 'CASH' : 'BANK'}] ${a.name} (${fmt(a.balance)})</option>`).join('');
+        fromSel.innerHTML = opts;
+        toSel.innerHTML = opts;
+        toGroup.classList.remove('hidden');
+        catGroup.classList.add('hidden');
+      } else if (activeEntryType === 'repay') {
+        document.getElementById('fromAccLabel').textContent = 'Pay From (Cash / Bank)';
+        document.getElementById('toAccLabel').textContent = 'Credit Card';
+        fromSel.innerHTML = liquid.map(a => `<option value="${a.id}">[${a.type === 'cash' ? 'CASH' : 'BANK'}] ${a.name} (${fmt(a.balance)})</option>`).join('');
+        toSel.innerHTML = cards.map(c => `<option value="${c.id}">[CARD] ${c.name} (Due: ${fmt(c.borrowed)})</option>`).join('');
+        if (presetToCardId) toSel.value = presetToCardId;
+        toGroup.classList.remove('hidden');
+        catGroup.classList.add('hidden');
+      }
+
+      if (existingTx) {
+        document.getElementById('entryAmount').value = existingTx.amount;
+        document.getElementById('entryDateInput').value = existingTx.isoDate || toIsoDate(parseTxDate(existingTx));
+        if (existingTx.fromId) fromSel.value = existingTx.fromId;
+        if (existingTx.toId) toSel.value = existingTx.toId;
+        document.getElementById('entryCategory').value = existingTx.category || '';
+        document.getElementById('entryNote').value = existingTx.title || '';
+      } else {
+        document.getElementById('entryAmount').value = '';
+        document.getElementById('entryDateInput').value = toIsoDate(new Date());
+        if (presetFromAccId && Array.from(fromSel.options).some(o => o.value === String(presetFromAccId))) {
+          fromSel.value = presetFromAccId;
+        }
+        document.getElementById('entryCategory').value = '';
+        document.getElementById('entryNote').value = '';
+      }
+
+      document.getElementById('entryModal').classList.add('open');
+    }
+
+    function openNoteModal(existingNote = null) {
+      editingNoteId = existingNote ? existingNote.id : null;
+      document.getElementById('noteModalTitle').textContent = existingNote ? 'Edit Note' : 'New Note';
+      document.getElementById('deleteNoteBtn').classList.toggle('hidden', !existingNote);
+      document.getElementById('noteTitleInput').value = existingNote ? (existingNote.title || '') : '';
+      document.getElementById('noteBodyInput').value = existingNote ? (existingNote.body || '') : '';
+      document.getElementById('noteModal').classList.add('open');
+    }
+
+    document.addEventListener('click', async (e) => {
+      const periodTab = e.target.closest('[data-period]');
+      if (periodTab) {
+        periodMode = periodTab.dataset.period;
+        renderAll();
+        return;
+      }
+
+      const pickMonth = e.target.closest('[data-pick-month]');
+      if (pickMonth) {
+        viewMonth = Number(pickMonth.dataset.pickMonth);
+        renderAll();
+        return;
+      }
+
+      const pickYear = e.target.closest('[data-pick-year]');
+      if (pickYear) {
+        viewYear = Number(pickYear.dataset.pickYear);
+        renderAll();
+        return;
+      }
+
+      const pickWeek = e.target.closest('[data-pick-week]');
+      if (pickWeek) {
+        selectedWeek = Number(pickWeek.dataset.pickWeek);
+        renderAll();
+        return;
+      }
+
+      const pickDay = e.target.closest('[data-pick-day]');
+      if (pickDay) {
+        selectedIsoDate = pickDay.dataset.pickDay;
+        renderAll();
+        return;
+      }
+
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        const target = tabBtn.dataset.tab;
+        activeAccountDetailId = null;
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+        ['home', 'reports', 'notes', 'money', 'account-detail'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target));
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) { document.getElementById(closeBtn.dataset.close).classList.remove('open'); return; }
+
+      const bankChip = e.target.closest('[data-bank]');
+      if (bankChip) {
+        document.querySelectorAll('.bank-chip').forEach(c => c.classList.remove('active'));
+        bankChip.classList.add('active');
+        selectedBankCode = bankChip.dataset.bank;
+        if (selectedBankCode === 'Cash') {
+          document.getElementById('accType').value = 'cash';
+          document.getElementById('accName').value = 'Cash in Hand';
+        } else {
+          document.getElementById('accName').value = `${selectedBankCode} Bank`;
+        }
+        return;
+      }
+
+      const segBtn = e.target.closest('[data-entry-type]');
+      if (segBtn && !editingTxId) { openEntryModal(segBtn.dataset.entryType); return; }
+
+      const editTxEl = e.target.closest('[data-edit-tx]');
+      if (editTxEl) {
+        const tx = state.transactions.find(t => t.id === editTxEl.dataset.editTx);
+        if (tx) openEntryModal(tx.type, '', tx);
+        return;
+      }
+
+      const editNoteEl = e.target.closest('[data-edit-note]');
+      if (editNoteEl) {
+        const note = state.notes.find(n => n.id === editNoteEl.dataset.editNote);
+        if (note) openNoteModal(note);
+        return;
+      }
+
+      const delTxEl = e.target.closest('[data-delete-tx]');
+      if (delTxEl) {
+        const tx = state.transactions.find(t => t.id === delTxEl.dataset.deleteTx);
+        if (tx) {
+          const ok = await showConfirm('Delete Entry?', `Remove "${tx.title}" (${fmt(tx.amount)}) and reverse its account balance?`);
+          if (ok) {
+            applyTxEffect(tx, -1);
+            state.transactions = state.transactions.filter(t => t.id !== tx.id);
+            saveState(); renderAll();
+            showToast('Entry deleted');
+          }
+        }
+        return;
+      }
+
+      const repayBtn = e.target.closest('[data-repay-card]');
+      if (repayBtn) { openEntryModal('repay', repayBtn.dataset.repayCard); return; }
+
+      const delAcc = e.target.closest('[data-del-acc]');
+      if (delAcc) {
+        e.stopPropagation();
+        const ok = await showConfirm('Delete Account?', 'Remove this account from your ledger?');
+        if (ok) {
+          state.accounts = state.accounts.filter(a => a.id !== delAcc.dataset.delAcc);
+          saveState(); renderAll();
+          showToast('Account removed');
+        }
+        return;
+      }
+
+      const openAccDetail = e.target.closest('[data-open-acc-detail]');
+      if (openAccDetail && !e.target.closest('[data-repay-card]')) {
+        activeAccountDetailId = openAccDetail.dataset.openAccDetail;
+        ['home', 'reports', 'notes', 'money', 'account-detail'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== 'account-detail'));
+        renderAccountDetailPage();
+        return;
+      }
+
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+
+      if (action === 'back-to-money') {
+        activeAccountDetailId = null;
+        ['home', 'reports', 'notes', 'money', 'account-detail'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== 'money'));
+        renderAll();
+      } else if (action === 'add-for-account') {
+        openEntryModal('expense', '', null, activeAccountDetailId || '');
+      } else if (action === 'toggle-theme') {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyTheme();
+        showToast(state.theme === 'dark' ? 'Emerald Dark Mode' : 'Clean Light Mode');
+      } else if (action === 'prev-month') {
+        if (periodMode === 'yearly') {
+          viewYear--;
+        } else {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        }
+        renderAll();
+      } else if (action === 'next-month') {
+        if (periodMode === 'yearly') {
+          viewYear++;
+        } else {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        }
+        renderAll();
+      } else if (action === 'toggle-sort') {
+        sortMode = sortMode === 'date' ? 'amount' : 'date';
+        document.getElementById('sortBtn').textContent = `⇅ Sort: ${sortMode === 'date' ? 'Date' : 'Amount'}`;
+        renderAll();
+      } else if (action === 'open-profile') {
+        document.getElementById('profName').value = state.profile.name || '';
+        document.getElementById('profSyncUrl').value = state.profile.syncUrl || '';
+        document.getElementById('profileModal').classList.add('open');
+      } else if (action === 'save-profile') {
+        state.profile.name = document.getElementById('profName').value.trim();
+        state.profile.syncUrl = document.getElementById('profSyncUrl').value.trim();
+        saveState(); renderAll();
+        document.getElementById('profileModal').classList.remove('open');
+        showToast('Settings saved');
+      } else if (action === 'cloud-push') {
+        state.profile.syncUrl = document.getElementById('profSyncUrl').value.trim();
+        pushToCloud(false);
+      } else if (action === 'cloud-pull') {
+        state.profile.syncUrl = document.getElementById('profSyncUrl').value.trim();
+        pullFromCloud();
+      } else if (action === 'open-account-modal') {
+        selectedBankCode = '';
+        document.getElementById('accName').value = '';
+        document.getElementById('accBalance').value = '0';
+        document.getElementById('ccLimit').value = '0';
+        document.getElementById('ccBorrowed').value = '0';
+        document.getElementById('accountModal').classList.add('open');
+      } else if (action === 'save-account') {
+        const type = document.getElementById('accType').value;
+        const name = document.getElementById('accName').value.trim();
+        if (!name) return showToast('Enter an account name', true);
+        state.accounts.push({
+          id: `acc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type,
+          name,
+          code: selectedBankCode || name.slice(0, 3).toUpperCase(),
+          balance: Number(document.getElementById('accBalance').value || 0),
+          limit: Number(document.getElementById('ccLimit').value || 0),
+          borrowed: Number(document.getElementById('ccBorrowed').value || 0)
+        });
+        saveState(); renderAll();
+        document.getElementById('accountModal').classList.remove('open');
+        showToast(`${name} added`);
+      } else if (action === 'open-entry-modal') {
+        openEntryModal('expense');
+      } else if (action === 'open-note-modal') {
+        openNoteModal();
+      } else if (action === 'save-note') {
+        const title = document.getElementById('noteTitleInput').value.trim();
+        const body = document.getElementById('noteBodyInput').value.trim();
+        if (!title && !body) return showToast('Enter a title or note text', true);
+        const dateLabel = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        if (editingNoteId) {
+          const idx = state.notes.findIndex(n => n.id === editingNoteId);
+          if (idx > -1) {
+            state.notes[idx] = { id: editingNoteId, title: title || 'Untitled Note', body, updatedAt: dateLabel };
+          }
+        } else {
+          state.notes.push({ id: 'note_' + Date.now(), title: title || 'Untitled Note', body, updatedAt: dateLabel });
+        }
+        saveState(); renderAll();
+        document.getElementById('noteModal').classList.remove('open');
+        showToast(editingNoteId ? 'Note updated' : 'Note saved');
+      } else if (action === 'delete-editing-note') {
+        if (!editingNoteId) return;
+        const ok = await showConfirm('Delete Note?', 'Remove this note permanently?');
+        if (ok) {
+          state.notes = state.notes.filter(n => n.id !== editingNoteId);
+          saveState(); renderAll();
+          document.getElementById('noteModal').classList.remove('open');
+          showToast('Note deleted');
+        }
+      } else if (action === 'open-transfer-modal') {
+        openEntryModal('transfer');
+      } else if (action === 'delete-editing-entry') {
+        if (!editingTxId) return;
+        const oldTx = state.transactions.find(t => t.id === editingTxId);
+        if (oldTx) {
+          const ok = await showConfirm('Delete Entry?', `Remove "${oldTx.title}" (${fmt(oldTx.amount)})?`);
+          if (ok) {
+            applyTxEffect(oldTx, -1);
+            state.transactions = state.transactions.filter(t => t.id !== editingTxId);
+            saveState(); renderAll();
+            document.getElementById('entryModal').classList.remove('open');
+            showToast('Entry deleted');
+          }
+        }
+      } else if (action === 'save-entry') {
+        const amount = Number(document.getElementById('entryAmount').value);
+        if (!amount || amount <= 0) return showToast('Enter a valid amount', true);
+        const isoDate = document.getElementById('entryDateInput').value || toIsoDate(new Date());
+        const fromId = document.getElementById('entryFromAcc').value;
+        const toId = document.getElementById('entryToAcc').value;
+        const category = document.getElementById('entryCategory').value.trim() || 'Other';
+        const note = document.getElementById('entryNote').value.trim();
+        const fromAcc = state.accounts.find(a => a.id === fromId);
+        const toAcc = state.accounts.find(a => a.id === toId);
+        if (!fromAcc) return showToast('Select a valid account', true);
+        if ((activeEntryType === 'transfer' || activeEntryType === 'repay') && (!toAcc || fromId === toId)) {
+          return showToast('Select a valid destination account', true);
+        }
+
+        if (editingTxId) {
+          const prev = state.transactions.find(t => t.id === editingTxId);
+          if (prev) applyTxEffect(prev, -1);
+        }
+
+        const dateObj = new Date(isoDate + 'T00:00:00');
+        const shortDate = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        let title = note || category;
+        let subtitle = fromAcc.name;
+        if (activeEntryType === 'transfer') {
+          title = note || 'Self Transfer';
+          subtitle = `${fromAcc.name} → ${toAcc.name}`;
+        } else if (activeEntryType === 'repay') {
+          title = note || `Repaid ${toAcc.name}`;
+          subtitle = `Via ${fromAcc.name}`;
+        }
+
+        const newTx = {
+          id: editingTxId || ('tx_' + Date.now()),
+          type: activeEntryType,
+          amount,
+          fromId,
+          toId,
+          category,
+          title,
+          subtitle,
+          isoDate,
+          date: shortDate
+        };
+
+        applyTxEffect(newTx, 1);
+        if (editingTxId) {
+          const idx = state.transactions.findIndex(t => t.id === editingTxId);
+          if (idx > -1) state.transactions[idx] = newTx;
+        } else {
+          state.transactions.push(newTx);
+        }
+
+        viewYear = dateObj.getFullYear();
+        viewMonth = dateObj.getMonth();
+        selectedIsoDate = isoDate;
+        selectedWeek = getWeekOfMonth(dateObj);
+        saveState(); renderAll();
+        document.getElementById('entryModal').classList.remove('open');
+        showToast(editingTxId ? 'Entry updated' : 'Entry saved');
+      } else if (action === 'export-backup') {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `paisakkaran-backup-${toIsoDate(new Date())}.json`;
+        a.click();
+        showToast('Backup JSON exported');
+      }
+    });
+
+    document.getElementById('accType').addEventListener('change', (e) => {
+      const isCredit = e.target.value === 'credit';
+      document.getElementById('liquidBalanceGroup').classList.toggle('hidden', isCredit);
+      document.getElementById('creditLimitGroup').classList.toggle('hidden', !isCredit);
+      document.getElementById('creditBorrowedGroup').classList.toggle('hidden', !isCredit);
+    });
+
+    document.getElementById('importBackupFile').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          applyTheme();
+          saveState(); renderAll();
+          showToast('Backup restored!');
+        } catch {
+          showToast('Invalid backup JSON file', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('bankPresets').innerHTML = BANKS.map(b => `<button type="button" class="bank-chip" data-bank="${b}">${b}</button>`).join('');
+    window.addEventListener('online', () => {
+      if (state.profile.syncUrl) {
+        pushToCloud(true);
+        showToast('Back online — synced to Google Sheet');
+      }
+    });
+
+    // Sticky compact calendar bar + period/month selector on scroll down; expand Networth at top
+    window.addEventListener('scroll', () => {
+      const heroCard = document.getElementById('limeHeroCard');
+      const filterBox = document.querySelector('.period-filter-box');
+      if (!heroCard) return;
+      const y = window.scrollY || document.documentElement.scrollTop;
+      if (y > 48) {
+        heroCard.classList.add('is-collapsed');
+        if (filterBox) filterBox.classList.add('is-stuck');
+      } else if (y < 16) {
+        heroCard.classList.remove('is-collapsed');
+        if (filterBox) filterBox.classList.remove('is-stuck');
+      }
+    }, { passive: true });
+
+    loadState();
+  </script>
+</body>
+</html>
