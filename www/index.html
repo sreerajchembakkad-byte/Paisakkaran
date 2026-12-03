@@ -643,6 +643,7 @@
       background-size: cover;
       background-position: center;
       font-size: 1.1rem;
+      flex-shrink: 0;
     }
 
     .upload-container {
@@ -1017,7 +1018,7 @@
         <div class="orange-cta-banner" data-action="open-entry-modal">
           <div>
             <div class="orange-cta-title">Record a transaction</div>
-            <div class="orange-cta-sub" id="heroTxCountSub">0 entries this period</div>
+            <div class="orange-cta-sub" id="heroTxCountSub">0 transactions this period</div>
           </div>
           <div class="orange-cta-arrow">→</div>
         </div>
@@ -1164,7 +1165,7 @@
       </div>
       <div class="form-group">
         <label>Your Name</label>
-        <input type="text" id="profName" placeholder="e.g., Sree" />
+        <input type="text" id="profName" placeholder="Enter your name" />
       </div>
       <div class="form-group">
         <label>Google Sheets Web App URL (Auto-Sync)</label>
@@ -1176,12 +1177,13 @@
         <button class="btn btn-sm" data-action="cloud-pull">☁ Pull from Sheet</button>
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-        <button class="btn btn-sm" data-action="export-backup">⬇ Export JSON</button>
+        <button class="btn btn-sm" data-action="export-backup">☁ Save to Drive</button>
         <label class="btn btn-sm" style="text-align: center; cursor: pointer;">
           ⬆ Restore JSON
           <input type="file" id="importBackupFile" accept=".json" class="hidden" />
         </label>
       </div>
+      <button class="btn btn-danger btn-sm" style="width: 100%; margin-top: 4px;" data-action="reset-all-data">Reset All Data</button>
     </div>
   </div>
 
@@ -1208,7 +1210,7 @@
         <label>Account / Card Name</label>
         <input type="text" id="accName" placeholder="e.g., SBI Savings / Cash in Hand" />
       </div>
-      
+
       <!-- Account Image Attachment Feature -->
       <div class="form-group">
         <label>Account Cover / Logo Image</label>
@@ -1310,7 +1312,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'paisakkaran_standalone_v2';
+    const STORAGE_KEY = 'paisakkaran_clean_v1';
     const BANKS = ['SBI', 'HDFC', 'ICICI', 'Axis', 'Kotak', 'Federal', 'Canara', 'PNB', 'BoB', 'IDFC', 'IndusInd', 'Cash'];
     const CAT_ICONS = {
       food: '🍴', dining: '🍴', lunch: '🍴', choru: '🍴',
@@ -1422,25 +1424,17 @@
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0D0D0F' : '#F7F5F2');
     }
 
-    function seedSampleDataIfEmpty() {
-      const todayIso = toIsoDate(new Date());
-      const yest = new Date(); yest.setDate(yest.getDate() - 1);
-      const yestIso = toIsoDate(yest);
-      const shortYest = yest.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-
-      state.accounts = [
-        { id: 'acc_cash_1', type: 'cash', name: 'Cash in Hand', code: 'CASH', balance: 2500, image: '' },
-        { id: 'acc_bank_1', type: 'bank', name: 'Primary Bank', code: 'BANK', balance: 15000, image: '' },
-        { id: 'acc_cc_1', type: 'credit', name: 'Credit Card', code: 'CARD', limit: 50000, borrowed: 1200, image: '' }
-      ];
-      state.transactions = [
-        { id: 'tx_1', type: 'income', amount: 25000, fromId: 'acc_bank_1', category: 'Salary', title: 'Monthly Income', subtitle: 'Primary Bank', isoDate: yestIso, date: shortYest },
-        { id: 'tx_2', type: 'expense', amount: 120, fromId: 'acc_cash_1', category: 'Food', title: 'Lunch', subtitle: 'Cash in Hand', isoDate: todayIso, date: 'Today' }
-      ];
-      state.notes = [
-        { id: 'note_1', title: 'Welcome to Paisakkaran', body: 'Tap + below or the orange banner to add expenses, income, or transfers. Tap your avatar at the top right for Settings & Cloud Sync.', updatedAt: 'Today' }
-      ];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function resetToCleanState() {
+      state = {
+        profile: { name: '', place: '', syncUrl: '' },
+        theme: state.theme || 'light',
+        accounts: [
+          { id: 'acc_cash_1', type: 'cash', name: 'Cash in Hand', code: 'CASH', balance: 0, image: '' }
+        ],
+        transactions: [],
+        notes: []
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function loadState() {
@@ -1465,10 +1459,10 @@
             acc.image = acc.image || '';
           });
         } else {
-          seedSampleDataIfEmpty();
+          resetToCleanState();
         }
       } catch (e) {
-        seedSampleDataIfEmpty();
+        resetToCleanState();
       }
       selectedIsoDate = toIsoDate(new Date());
       selectedWeek = Math.min(4, Math.ceil(new Date().getDate() / 7));
@@ -1512,8 +1506,8 @@
           state.accounts = data.accounts || [];
           state.transactions = data.transactions || [];
           state.notes = data.notes || [];
-          if (data.profile && data.profile.name) state.profile.name = data.profile.name;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (data.profile && data.profile.name !== undefined) state.profile.name = data.profile.name;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderAll();
           showToast('Restored from Google Sheets!');
         }
@@ -1771,10 +1765,9 @@
                 const accObj = state.accounts.find(a => a.id === tx.fromId);
                 const accLabel = accObj ? accObj.name : '';
                 const subText = `${tx.category || 'General'} · ${tx.subtitle || accLabel} · ${shortDate}`;
-                
-                // Card Thumbnail or Icon selection
-                const thumbnailBg = accObj && accObj.image 
-                  ? `style="background-image: url(${accObj.image}); font-size:0;"` 
+
+                const thumbnailBg = accObj && accObj.image
+                  ? `style="background-image: url(${accObj.image}); font-size:0;"`
                   : '';
                 const iconLabel = accObj && accObj.image ? '' : getCatIcon(tx.category);
 
@@ -1841,14 +1834,14 @@
         </div>
       `).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No notes yet. Tap "+ Add Note" above to create one.</div>`;
 
-      // Money Tab (Displays thumbnail image upload if selected)
+      // Money Tab
       const liquidAll = state.accounts.filter(a => a.type !== 'credit');
       document.getElementById('liquidAccountsList').innerHTML = liquidAll.length ? liquidAll.map(acc => {
-        const thumbnailBg = acc.image 
-          ? `style="background-image: url(${acc.image}); font-size:0;"` 
+        const thumbnailBg = acc.image
+          ? `style="background-image: url(${acc.image}); font-size:0;"`
           : '';
         const iconLabel = acc.image ? '' : (acc.type === 'cash' ? 'CASH' : (acc.code || 'BNK'));
-        
+
         return `
           <div class="tx-card" data-open-acc-detail="${acc.id}" style="cursor:pointer;">
             <div class="tx-left">
@@ -1864,7 +1857,7 @@
             </div>
           </div>
         `;
-      }).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No Cash or Bank accounts yet.</div>`;
+      }).join('') : `<div class="panel-card" style="color:var(--muted); font-size:0.8rem;">No Cash or Bank accounts yet. Tap "+ Add" above.</div>`;
 
       const cards = state.accounts.filter(a => a.type === 'credit');
       const totalDue = cards.reduce((s, c) => s + Number(c.borrowed || 0), 0);
@@ -1873,8 +1866,8 @@
       document.getElementById('creditCardsList').innerHTML = cards.length ? cards.map(cc => {
         const limit = Number(cc.limit || 0), borrowed = Number(cc.borrowed || 0), avail = Math.max(0, limit - borrowed);
         const pct = limit > 0 ? Math.min(100, (borrowed / limit) * 100) : 0;
-        const thumbnailBg = cc.image 
-          ? `style="background-image: url(${cc.image}); width: 42px; height: 42px; border-radius:14px; background-size:cover;"` 
+        const thumbnailBg = cc.image
+          ? `style="background-image: url(${cc.image}); width: 42px; height: 42px; border-radius:14px; background-size:cover; background-position:center; flex-shrink:0;"`
           : '';
         const ccLabel = cc.image ? '' : '💳 ';
 
@@ -1910,8 +1903,8 @@
       if (!acc) return;
 
       const headerCard = document.getElementById('accDetailHeaderCard');
-      const thumbnailBg = acc.image 
-        ? `style="background-image: url(${acc.image}); font-size:0;"` 
+      const thumbnailBg = acc.image
+        ? `style="background-image: url(${acc.image}); font-size:0;"`
         : '';
       const iconLabel = acc.image ? '' : (acc.type === 'cash' ? 'CASH' : (acc.code || 'BNK'));
 
@@ -2228,7 +2221,7 @@
         openEntryModal('expense', '', null, activeAccountDetailId || '');
       } else if (action === 'toggle-theme') {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         applyTheme();
         showToast(state.theme === 'dark' ? 'Obsidian Dark Theme' : 'Warm Light Theme');
       } else if (action === 'prev-month') {
@@ -2261,6 +2254,14 @@
         saveState(); renderAll();
         document.getElementById('profileModal').classList.remove('open');
         showToast('Settings saved');
+      } else if (action === 'reset-all-data') {
+        const ok = await showConfirm('Reset All Data?', 'Clear all transactions, balances, notes, and your name back to ₹0?');
+        if (ok) {
+          resetToCleanState();
+          renderAll();
+          document.getElementById('profileModal').classList.remove('open');
+          showToast('All data cleared');
+        }
       } else if (action === 'cloud-push') {
         state.profile.syncUrl = document.getElementById('profSyncUrl').value.trim();
         pushToCloud(false);
@@ -2275,7 +2276,7 @@
         document.getElementById('ccLimit').value = '0';
         document.getElementById('ccBorrowed').value = '0';
         document.getElementById('accImageInput').value = '';
-        
+
         const preview = document.getElementById('accImagePreview');
         preview.style.backgroundImage = '';
         preview.textContent = '📷';
@@ -2403,12 +2404,25 @@
         document.getElementById('entryModal').classList.remove('open');
         showToast(editingTxId ? 'Entry updated' : 'Entry saved');
       } else if (action === 'export-backup') {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `paisakkaran-backup-${toIsoDate(new Date())}.json`;
-        a.click();
-        showToast('Backup JSON exported');
+        const jsonStr = JSON.stringify(state, null, 2);
+        const fileName = `paisakkaran-backup-${toIsoDate(new Date())}.json`;
+
+        if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.FileSharer) {
+          const base64Data = btoa(unescape(encodeURIComponent(jsonStr)));
+          Capacitor.Plugins.FileSharer.share({
+            filename: fileName,
+            contentType: 'application/json',
+            base64Data: base64Data,
+            title: 'Save Paisakkaran Backup to Drive'
+          }).catch(() => showToast('Share cancelled', true));
+        } else {
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = fileName;
+          a.click();
+          showToast('Backup JSON exported');
+        }
       }
     });
 
@@ -2458,3 +2472,4 @@
   </script>
 </body>
 </html>
+```
